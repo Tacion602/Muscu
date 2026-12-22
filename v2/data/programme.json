@@ -1,7 +1,7 @@
 {
   "version": 2,
   "origine": "fichier classeur/Programme.csv",
-  "importe_le": "2026-11-18T23:08:05+00:00",
+  "importe_le": "2026-12-22T15:00:47+00:00",
   "jours": [
     {
       "code": "J5",
@@ -86,21 +86,21 @@
         },
         {
           "numero": 5,
-          "nom": "Tirage vertical prise large",
+          "nom": "Curl marteau",
           "series": 3,
-          "reps_min": 10,
-          "reps_max": 12,
+          "reps_min": 8,
+          "reps_max": 10,
           "rir": [
             2,
             1,
             1
           ],
           "repos_s": 90,
-          "muscle": "Grand dorsal",
-          "consigne": "Poitrine haute, legere inclinaison du buste vers l'arriere. Amener la barre a la clavicule en tirant les coudes vers le bas, 1 s, remontee en 2 s jusqu'aux bras tendus. Erreur frequente : cambrer excessivement et tirer avec le buste.",
+          "muscle": "Biceps",
+          "consigne": "Prise neutre, pouces vers le haut, coudes colles au buste. Monter sans balancer le buste, descente en 2 s jusqu'aux bras tendus. Travaille surtout le brachial et le long supinateur, en complement du curl incline. Erreur frequente : elan des hanches.",
           "reglages": "",
           "substituts": [
-            "Lat pull-in unilateral poulie a genoux"
+            "Curl pupitre"
           ]
         },
         {
@@ -124,25 +124,6 @@
         },
         {
           "numero": 7,
-          "nom": "Curl marteau",
-          "series": 3,
-          "reps_min": 8,
-          "reps_max": 10,
-          "rir": [
-            2,
-            1,
-            1
-          ],
-          "repos_s": 90,
-          "muscle": "Biceps",
-          "consigne": "Prise neutre, pouces vers le haut, coudes colles au buste. Monter sans balancer le buste, descente en 2 s jusqu'aux bras tendus. Travaille surtout le brachial et le long supinateur, en complement du curl incline. Erreur frequente : elan des hanches.",
-          "reglages": "",
-          "substituts": [
-            "Curl pupitre"
-          ]
-        },
-        {
-          "numero": 8,
           "nom": "Extension triceps poulie barre",
           "series": 3,
           "reps_min": 10,
@@ -177,25 +158,6 @@
       "exercices": [
         {
           "numero": 1,
-          "nom": "Ecarte poulie basse vers le haut",
-          "series": 3,
-          "reps_min": 12,
-          "reps_max": 15,
-          "rir": [
-            2,
-            1,
-            1
-          ],
-          "repos_s": 75,
-          "muscle": "Pectoraux",
-          "consigne": "Poulies basses, un pas en avant, buste droit. Mains qui montent et se rejoignent devant le haut de la poitrine, coudes fixes en legere flexion, contraction 1 s en haut, retour en 2 s. Erreur frequente : plier les coudes, ce qui transforme l'ecarte en developpe.",
-          "reglages": "",
-          "substituts": [
-            "Ecarte poulie horizontale hauteur poitrine"
-          ]
-        },
-        {
-          "numero": 2,
           "nom": "Traction prise neutre machine assistee",
           "series": 4,
           "reps_min": 6,
@@ -215,24 +177,26 @@
           ]
         },
         {
-          "numero": 3,
-          "nom": "Developpe epaules machine",
+          "numero": 2,
+          "nom": "Ecarte poulie basse vers le haut",
           "series": 3,
-          "reps_min": 8,
-          "reps_max": 12,
+          "reps_min": 12,
+          "reps_max": 15,
           "rir": [
             2,
-            2,
-            2
+            1,
+            1
           ],
-          "repos_s": 90,
-          "muscle": "Deltoide anterieur",
-          "consigne": "Siege regle pour des poignees a hauteur d'epaules, dos plaque au dossier, coudes un peu en avant. Descente en 2 s, charge legere. Douleur sur le dessus de l'epaule : arreter l'exercice ; deux seances avec douleur, il sort du programme. Erreur frequente : cambrer pour pousser plus lourd.",
+          "repos_s": 75,
+          "muscle": "Pectoraux",
+          "consigne": "Poulies basses, un pas en avant, buste droit. Mains qui montent et se rejoignent devant le haut de la poitrine, coudes fixes en legere flexion, contraction 1 s en haut, retour en 2 s. Erreur frequente : plier les coudes, ce qui transforme l'ecarte en developpe.",
           "reglages": "",
-          "substituts": []
+          "substituts": [
+            "Ecarte poulie horizontale hauteur poitrine"
+          ]
         },
         {
-          "numero": 4,
+          "numero": 3,
           "nom": "Rowing unilateral machine ou haltere",
           "series": 4,
           "reps_min": 8,
@@ -250,7 +214,7 @@
           "substituts": []
         },
         {
-          "numero": 5,
+          "numero": 4,
           "nom": "Curl incline halteres",
           "series": 3,
           "reps_min": 8,
@@ -269,7 +233,7 @@
           ]
         },
         {
-          "numero": 6,
+          "numero": 5,
           "nom": "Oiseau inverse machine",
           "series": 3,
           "reps_min": 12,

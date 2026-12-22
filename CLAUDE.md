@@ -398,6 +398,22 @@ codes.
   (`retardDuJour()`) ne compte pas ces jours (`joursIndisposDepuis()`),
   et le bilan mensuel retire une séance attendue par jour pour chaque
   semaine malade ou absent (`#bilan-indispo`).
+- **J3 et Haut max allégés le 22 décembre 2026** (remarque du J3 du
+  26 novembre : « trop proche de haut max : traction, développé épaule
+  impossible de performer » ; option choisie par l'utilisateur contre le
+  report du Pull après Jambes, qui l'aurait collé la veille du Push).
+  Constat dans le classeur : J3 fait 2 jours après Haut max, tractions
+  77 kg × 8, 8 puis 70 kg × 6, 6, contre 77 kg × 9, 9, 8, 7 le 5 novembre
+  (4 jours après) ; développé épaules non fait. Une seule séance, indice
+  et non preuve. **J3** sans développé épaules : traction, écarté poulie
+  basse, rowing, curl incliné, oiseau inversé. **Haut max (code J5)** sans
+  tirage vertical, gardé en substitut de la traction : développé machine,
+  traction, développé couché haltères, développé épaules, curl marteau,
+  face pull, extension triceps (le curl sépare les deux exercices
+  d'épaules). Par semaine : dos de 15 à 12 séries, développé épaules de
+  9 à 6, tractions toujours deux fois. À surveiller : la première série de
+  traction du J3 suivant. **L'onglet Programme du classeur est à
+  réimporter** (« Remplacer la feuille active »).
 - **Classeur restauré le 9 novembre 2026** : l'import du CSV du 8 au soir
   avait été fait avec « Remplacer la feuille de calcul » au lieu de
   « Remplacer la feuille actuelle » ; tous les onglets sauf Programme
@@ -938,7 +954,8 @@ quadriceps ; puis, nettement en dessous, grand fessier et mollets. C'est
 elle qui a fixé l'ordre de semaine (Haut max, Cardio, Pull, Jambes, Push,
 Cardio) : les pecs gardent 4 puis 3 jours d'écart entre Haut max et Push,
 le 48 h retombant sur le dos (Haut max → Pull). À surveiller : la première
-série du tirage vertical ; si elle baisse deux semaines de suite, alléger
+série de traction du Pull (le tirage vertical est sorti de Haut max le
+22 décembre 2026) ; si elle baisse deux semaines de suite, alléger
 le dos de Haut max plutôt que changer l'ordre. Le HIIT (sauts, fentes)
 compte comme travail de jambes : de préférence le second jour de cardio,
 après les jambes plutôt qu'avant.
