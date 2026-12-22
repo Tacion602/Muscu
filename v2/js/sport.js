@@ -84,17 +84,33 @@ function rendreSport() {
 }
 rendus.sport = rendreSport;
 
-/* Prochain jour : dans l'ordre de la semaine, le premier jour de
-   musculation ou de cardio pas encore fait depuis sa dernière place dans le
-   cycle, c'est-à-dire celui qui suit le dernier jour fait ; sans historique,
-   le premier. Un seul jour porte la mise en avant. */
-function prochainJour() {
+/* Prochain jour, un seul porte la mise en avant. Règle du 22 décembre 2026 :
+   - sans musculation depuis RETARD_JOURS jours, la semaine recommence à son
+     premier jour (Haut max : pectoraux, priorité 1, et l'espacement des
+     séances est construit à partir de lui) ;
+   - un jour de musculation sauté dans la semaine en cours (placé avant le
+     dernier jour fait, et en retard) passe d'abord, le plus ancien en
+     premier, sauf s'il tombe trop près d'une autre séance de pectoraux ;
+   - sinon, le jour qui suit le dernier fait ; sans historique, le premier.
+   `raisonProchain()` dit pourquoi, en quelques mots. */
+function prochainJour() { return choixProchain().code; }
+function raisonProchain() { return choixProchain().raison; }
+function choixProchain() {
   const cycle = programme.jours.filter((j) => j.type !== 'gainage');
-  if (!cycle.length) return null;
+  if (!cycle.length) return { code: null, raison: '' };
   const derniere = seancesTerminees().find((s) => s.type !== 'gainage');
-  if (!derniere) return cycle[0].code;
+  if (!derniere) return { code: cycle[0].code, raison: '' };
+  const muscu = cycle.filter((j) => j.type === 'muscu');
+  const derniereMuscu = seancesTerminees().find((s) => muscu.some((j) => j.code === s.jour));
+  if (muscu.length && derniereMuscu && joursDepuis(derniereMuscu.fin) >= RETARD_JOURS) {
+    return { code: muscu[0].code, raison: 'Reprise : la semaine recommence ici' };
+  }
   const i = cycle.findIndex((j) => j.code === derniere.jour || codeCanonique(j.code) === codeCanonique(derniere.jour));
-  return cycle[(i + 1) % cycle.length].code;
+  const saute = muscu.map((j) => ({ j, retard: retardDuJour(j.code) }))
+    .filter((x) => cycle.indexOf(x.j) < i && x.retard && x.retard.enRetard && !avertissementEspacement(x.j.code))
+    .sort((a, b) => b.retard.jours - a.retard.jours)[0];
+  if (saute) return { code: saute.j.code, raison: 'Sautée, à rattraper' };
+  return { code: cycle[(i + 1) % cycle.length].code, raison: '' };
 }
 
 function musclesDuJour(jour) {
@@ -166,6 +182,8 @@ function rendreDemarrage(jour) {
   const avert = [];
   const espacement = avertissementEspacement(jour.code);
   if (espacement) avert.push('<div class="alerte attention">' + svgIcone('alerte') + '<div>' + echapper(espacement.texte) + '</div></div>');
+  const alleges = (jour.exercices || []).filter((e) => { const o = objectifExercice(e, referenceProgression(e.nom, seance)); return o && o.allege; });
+  if (alleges.length) avert.push('<div class="alerte info" id="demarrage-reprise">' + svgIcone('alerte') + '<div><b>Reprise</b> : ' + (alleges.length === (jour.exercices || []).length ? 'tous les exercices sont proposés' : alleges.length + ' exercice' + (alleges.length > 1 ? 's sont proposés' : ' est proposé')) + ' à 90 % des dernières charges, une répétition en réserve de plus. Retour aux charges normales à la séance suivante.</div></div>');
   (jour.exercices || []).forEach((e) => {
     const r = reculDouble(e.nom, e);
     if (r) avert.push('<div class="alerte baisse">' + svgIcone('alerte') + '<div><b>' + echapper(e.nom) + '</b> : première série en recul les ' + dateJM(r.dates[0]) + ' et ' + dateJM(r.dates[1]) + '. Vérifie le repos, la technique, le sommeil ; sinon allège la séance qui précède.</div></div>');
@@ -225,14 +243,15 @@ function insomniesDeLaNuit() {
   return nuit ? (nuit.insomnies || []).length : null;
 }
 
-/* Montée en charge chiffrée sur le premier exercice, depuis la dernière
-   fois : 50 % puis 75 % de la charge de travail. */
+/* Montée en charge chiffrée sur le premier exercice : 50 % puis 75 % de la
+   charge proposée ce jour. */
 function montéeEnCharge(jour) {
   const premier = (jour.exercices || [])[0];
   if (!premier) return '';
-  const derniere = derniereFois(premier.nom);
+  const derniere = referenceProgression(premier.nom, seance);
   if (!derniere) return '';
-  const charge = derniere.series[0].charge;
+  const objectif = objectifExercice(premier, derniere);
+  const charge = objectif && objectif.charge != null ? objectif.charge : derniere.series[0].charge;
   const arrondi = (x) => Math.round(x / 2.5) * 2.5;
   return '<li>' + echapper(premier.nom) + ' : 8 répétitions à ' + formatNombre(arrondi(charge * 0.5)) + ' kg, puis 4 à ' + formatNombre(arrondi(charge * 0.75)) + ' kg</li>';
 }
@@ -376,7 +395,7 @@ function rendreAccueil() {
     html += '<button class="carte-jour ' + (j ? j.type : 'muscu') + ' encours" data-accueil-jour="' + s.jour + '"><span class="code">' + echapper(libelleJour(j)) + '</span><span class="tx"><b>' + echapper(j ? j.nom : s.jour) + '</b><span class="encours">Commencée ' + ilYA(s.debut) + ' · reprendre</span></span><span class="chev">' + svgIcone('chevron') + '</span></button>';
   } else if (jour) {
     const detail = jour.type === 'cardio' ? 'Course et HIIT' : (jour.exercices || []).length + ' exercices · ' + musclesDuJour(jour);
-    html += '<button class="carte-jour ' + jour.type + ' prochaine" data-accueil-jour="' + jour.code + '"><span class="code">' + echapper(libelleJour(jour)) + '</span><span class="tx"><b>' + echapper(jour.nom) + '</b><span>' + echapper(detail) + '</span></span><span class="chev">' + svgIcone('chevron') + '</span></button>';
+    html += '<button class="carte-jour ' + jour.type + ' prochaine" data-accueil-jour="' + jour.code + '"><span class="code">' + echapper(libelleJour(jour)) + '</span><span class="tx"><b>' + echapper(jour.nom) + '</b><span>' + echapper(detail) + '</span>' + (raisonProchain() ? '<span class="raison">' + echapper(raisonProchain()) + '</span>' : '') + '</span><span class="chev">' + svgIcone('chevron') + '</span></button>';
   }
   html += '<div style="margin-top:12px"><button class="bouton large" id="accueil-programme">Entrer dans le programme</button></div>';
   corps.innerHTML = html;

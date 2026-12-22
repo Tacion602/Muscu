@@ -414,6 +414,35 @@ codes.
   9 à 6, tractions toujours deux fois. À surveiller : la première série de
   traction du J3 suivant. **L'onglet Programme du classeur est à
   réimporter** (« Remplacer la feuille active »).
+- **RIR effacé par l'appui qui le confirmait, corrigé le 22 décembre
+  2026** : à la validation, le RIR est posé d'office à la cible
+  (`rirAuto`) ; depuis l'attente du RIR livrée le 19 novembre, toucher ce
+  bouton pour confirmer le remettait à vide (bascule prévue pour un choix
+  manuel). 18 séries sans RIR dans le classeur (26 novembre, 3 et
+  9 décembre). Désormais l'appui confirme ; seul un RIR choisi à la main
+  se retire en le retouchant. Test :
+  `test_toucher_le_rir_cible_apres_la_serie_le_confirme`.
+- **Reprise après une pause, prochaine séance, notes, le 22 décembre
+  2026** (contrôle demandé par l'utilisateur, indisponible en novembre et
+  décembre, « grosse reprise en janvier ») :
+  - **Reprise** (`objectifDeReprise()` dans `v2/js/calculs.js`), exercice
+    par exercice : référence de 14 jours ou plus, mêmes charges et mêmes
+    répétitions, aucune montée ; 28 jours ou plus sans l'exercice, 90 %
+    des charges et un cran de RIR en plus (`allege`, `rirVise()`), sans
+    couleur de recul ; séance suivante, retour aux charges d'avant la
+    pause si le bas de la fourchette a été tenu partout, sinon on refait
+    la séance allégée. Seuils pratiques, pas un résultat d'étude.
+    L'écran de démarrage prévient (`#demarrage-reprise`).
+  - **Prochaine séance** (`choixProchain()` dans `v2/js/sport.js`) : neuf
+    jours sans musculation, la semaine recommence à Haut max ; un jour de
+    musculation sauté et en retard passe d'abord, le plus ancien en
+    premier, sauf s'il tombe trop près d'une séance de pectoraux ; sinon
+    le jour suivant. La raison s'affiche sur la carte de l'Accueil.
+  - **Consigne et note** : la consigne du programme reste toujours
+    affichée, la note personnelle vient dessous (`#exo-note`,
+    `notePersonnelle()`), seule modifiable au crayon. Avant, dix
+    consignes récentes étaient cachées par d'anciennes notes. L'écran de
+    repos montre la note, sinon la consigne.
 - **Classeur restauré le 9 novembre 2026** : l'import du CSV du 8 au soir
   avait été fait avec « Remplacer la feuille de calcul » au lieu de
   « Remplacer la feuille actuelle » ; tous les onglets sauf Programme
@@ -477,7 +506,7 @@ codes.
   Reglages), et réécrites pour la traction, le développé épaules machine,
   l'extension triceps barre, les mollets, l'extension jambes et le curl
   pupitre. Une consigne modifiée sur le téléphone reste prioritaire sur
-  celle du programme (`consigneAffichee()`).
+  celle du programme (jusqu'au 22 décembre 2026, voir plus bas).
 - **Chrono « fluide et cinétique », le 8 novembre 2026** (« légère
   animation, plus dynamique et moderne » ; direction A choisie parmi
   trois) : l'anneau du plein écran se vide en continu (`animerAnneau()`,

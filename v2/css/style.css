@@ -215,7 +215,7 @@ button.rangee:active { background: var(--fond-2); margin: 0 -14px; padding-left:
 .carte-jour .tx b { display: block; font-size: 16px; font-weight: 600; }
 .carte-jour .tx > span { display: block; font-size: 13px; color: var(--texte-2); }
 .carte-jour .tx span.retard { color: var(--baisse); font-weight: 500; }
-.carte-jour .tx span.encours { color: var(--accent); font-weight: 500; }
+.carte-jour .tx span.encours, .carte-jour .tx span.raison { color: var(--accent); font-weight: 500; }
 .carte-jour .chev { color: var(--texte-3); }
 .carte-jour .chev svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
 .carte-jour.encours, .carte-jour.prochaine { box-shadow: 0 0 0 2px var(--accent), var(--ombre); }

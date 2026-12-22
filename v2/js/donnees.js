@@ -398,15 +398,24 @@ function cleConsigne(jour, nom) {
   return jour + '|' + nom;
 }
 
-function consigneAffichee(jour, nom, defaut) {
+/* Note personnelle sur un exercice, pour ce jour : affichée sous la
+   consigne du programme et non plus à sa place (22 décembre 2026 : dix
+   consignes récentes restaient cachées par d'anciennes notes). Vide quand
+   elle répète la consigne du programme. */
+function notePersonnelle(jour, nom, consigneProgramme) {
+  const note = noteEnregistree(jour, nom).trim();
+  return note === (consigneProgramme || '').trim() ? '' : note;
+}
+
+function noteEnregistree(jour, nom) {
   const toutes = lire(CLES.consignes, {}) || {};
   if (toutes[cleConsigne(jour, nom)] != null) return toutes[cleConsigne(jour, nom)];
   const forme = formeDuNom(nom);
   for (const cle of Object.keys(toutes)) {
     const [j, n] = cle.split('|');
-    if (j === jour && memeExercice(n, forme)) return toutes[cle];
+    if (j === jour && memeExercice(n, forme)) return toutes[cle] || '';
   }
-  return defaut || '';
+  return '';
 }
 
 function enregistrerConsigne(jour, nom, texte) {

@@ -495,6 +495,24 @@ def test_le_repos_attend_le_rir_avant_le_plein_ecran(page):
     assert page.evaluate("Date.now() - minuterie.debut < 5000")
 
 
+def test_toucher_le_rir_cible_apres_la_serie_le_confirme(page):
+    """22 decembre 2026 : le RIR pose d'office a la cible etait efface par
+    l'appui qui le confirmait, 18 series sans RIR du 26 novembre au
+    9 decembre."""
+    page.evaluate("ATTENTE_RIR.ms = 60000")
+    ouvrir_jour(page, "J1")
+    saisir_serie_courante(page, 40, 8)
+    cible = page.evaluate("seance.exercices[0].series[0].rir")
+    bouton = page.locator("#series .serie").first.locator(".rir button").nth(cible)
+    bouton.click()
+    assert page.evaluate("rirSaisi(seance.exercices[0].series[0])") == cible
+    assert page.evaluate("minuterie !== null")
+    fermer_repos(page)
+    # Un RIR choisi a la main se retire toujours en le retouchant.
+    page.locator("#series .serie").first.locator(".rir button").nth(cible).click()
+    assert page.evaluate("seance.exercices[0].series[0].rir") is None
+
+
 def test_l_echauffement_indicatif_et_les_courbes_du_jour(page):
     for charge in (40, 42.5):
         ouvrir_jour(page, "J1")
@@ -517,14 +535,92 @@ def test_l_echauffement_indicatif_et_les_courbes_du_jour(page):
     assert page.locator("#ecran-fin .courbe-du-jour svg.courbe").count() >= 1
 
 
-def test_la_consigne_longue_se_deplie_puis_se_modifie(page):
+def poser_historique(page, seances):
+    """`seances` : (jour, il y a n jours, exercice, [(charge, reps), ...])."""
+    page.evaluate("""l => { ecrire(CLES.historique, l.map(([jour, n, nom, series], i) => {
+        const quand = new Date(Date.now() - n * 86400000 - 3600000).toISOString();
+        return { id: 'T' + i, jour, type: 'muscu', debut: quand, fin: quand, envoye: true,
+          exercices: [{ nom, series: series.map(([charge, reps]) => ({ charge, reps, rir: 1, faite: true })) }] }; })); }""",
+        seances)
+
+
+def objectif_reprise(page, seances):
+    poser_historique(page, seances)
+    return page.evaluate("""() => objectifExercice({ nom: 'Essai presse', series: 3, reps_min: 8, reps_max: 12, rir: [2, 1, 1] },
+        derniereFois('Essai presse'))""")
+
+
+def test_la_reprise_apres_une_pause_ne_monte_jamais(page):
+    """22 decembre 2026 : +5 kg proposes apres 46 jours sans jambes."""
+    haut = [(100, 12), (100, 12), (100, 12)]
+    assert objectif_reprise(page, [("J1", 13, "Essai presse", haut)])["monte"] is True
+    court = objectif_reprise(page, [("J1", 14, "Essai presse", haut)])
+    assert court["charges"] == [100, 100, 100] and court["monte"] is False and not court.get("allege")
+    long = objectif_reprise(page, [("J1", 28, "Essai presse", haut)])
+    assert long["charges"] == [90, 90, 90] and long["allege"] is True
+    # Seance suivante : retour aux charges d'avant la pause si elle est tenue.
+    retour = objectif_reprise(page, [("J1", 40, "Essai presse", haut), ("J1", 4, "Essai presse", [(90, 12), (90, 12), (90, 12)])])
+    assert retour["charges"] == [100, 100, 100] and retour["reps"] == 8 and retour["monte"] is False
+    rate = objectif_reprise(page, [("J1", 40, "Essai presse", haut), ("J1", 4, "Essai presse", [(90, 9), (90, 7), (90, 6)])])
+    assert rate["charges"] == [90, 90, 90]
+    # Et la double progression reprend ensuite normalement.
+    apres = objectif_reprise(page, [("J1", 40, "Essai presse", haut), ("J1", 11, "Essai presse", [(90, 12)] * 3), ("J1", 4, "Essai presse", haut)])
+    assert apres["monte"] is True
+
+
+def test_la_seance_de_reprise_previent_et_vise_un_rir_de_plus(page):
+    nom, cible = page.evaluate("(() => { const e = jourDe('J1').exercices[0]; return [e.nom, e.rir[0]]; })()")
+    poser_historique(page, [("J1", 40, nom, [(50, 8)] * 4)])
+    page.locator('#ecran-sport .carte-jour[data-jour="J1"]').click()
+    assert page.locator("#demarrage-reprise").count() == 1
+    page.locator("#demarrage-commencer").click()
+    page.wait_for_selector("#ecran-seance.actif")
+    courante = page.locator("#series .serie.courante")
+    assert courante.locator("input.charge").get_attribute("placeholder") == "45"
+    assert courante.locator(".rir button.cible").inner_text() == str(min(3, cible + 1))
+    saisir_serie_courante(page, 45, 8)
+    # Plus leger expres : la serie n'est pas affichee en recul.
+    assert page.locator("#series .serie.faite.baisse").count() == 0
+    fermer_repos(page)
+
+
+def test_la_prochaine_seance_tient_compte_du_retard(page):
+    """Ordre de la semaine : J5 Haut max, J2 Cardio, J3 Pull, J4 Jambes,
+    J1 Push, J6 Cardio."""
+    s = [(50, 8)]
+    def prochain(*jours):
+        poser_historique(page, [(j, n, "Essai", s) for j, n in jours])
+        return page.evaluate("prochainJour()")
+    # Pause de neuf jours ou plus : la semaine recommence a Haut max.
+    assert prochain(("J5", 19), ("J3", 26), ("J4", 46), ("J1", 13)) == "J5"
+    # Reprise en cours : l'ordre normal, meme si le reste est en retard.
+    assert prochain(("J5", 1), ("J3", 26), ("J4", 46), ("J1", 13)) == "J2"
+    # Jambes sautees : elles passent avant le cardio qui suit Push.
+    assert prochain(("J5", 6), ("J3", 4), ("J4", 33), ("J1", 0)) == "J4"
+    # Semaine reguliere : le jour suivant.
+    assert prochain(("J5", 6), ("J3", 4), ("J4", 3), ("J1", 0)) == "J6"
+
+
+def test_la_note_personnelle_s_ajoute_a_la_consigne(page):
+    """22 decembre 2026 : dix consignes etaient cachees par d'anciennes notes."""
+    nom, consigne = page.evaluate("(() => { const e = jourDe('J1').exercices[0]; return [e.nom, e.consigne]; })()")
+    ouvrir_jour(page, "J1")
+    page.locator("#exo-note").click()
+    page.locator(".feuille [data-champ]").fill("bras gauche plus faible")
+    page.locator(".feuille [data-ok]").click()
+    page.wait_for_timeout(300)
+    assert page.locator("#exo-consigne .val").text_content() == consigne
+    assert "bras gauche plus faible" in page.locator("#exo-note").inner_text()
+
+
+def test_la_consigne_longue_se_deplie(page):
     ouvrir_jour(page, "J1")
     ligne = page.locator("#exo-consigne")
     assert "repliable" in ligne.get_attribute("class")
     ligne.click()
     assert "deplie" in ligne.get_attribute("class")
-    ligne.locator(".crayon").click()
-    page.wait_for_selector(".voile textarea")
+    ligne.click()
+    assert "deplie" not in ligne.get_attribute("class")
 
 
 def test_le_remplacement_garde_l_identite_par_nom(page):

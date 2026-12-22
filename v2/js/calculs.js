@@ -109,6 +109,8 @@ function comparerSeries(maintenant, avant, fiche) {
    Sans historique : rien à suggérer, on renvoie null. */
 function objectifExercice(fiche, derniere) {
   if (!fiche || !derniere || !derniere.series.length) return null;
+  const reprise = objectifDeReprise(fiche, derniere);
+  if (reprise) return reprise;
   const series = derniere.series;
   const { pas, strict } = pasEffectif(fiche.nom, chargeDeReference(derniere));
   const n = Math.max(series.length, fiche.series || 0);
@@ -145,6 +147,59 @@ function objectifExercice(fiche, derniere) {
       (fiche.reps_max != null ? ' (' + deux + ' à ' + fiche.reps_max + ' pour monter).' : '.'),
     monte: false,
   };
+}
+
+/* Reprise après une pause (22 décembre 2026 : l'appli proposait de monter
+   la presse à 235 kg après 46 jours sans jambes). Règle pratique, pas un
+   résultat d'étude ; la pause se compte exercice par exercice :
+   - PAUSE_COURTE jours depuis la séance de référence : mêmes charges,
+     retrouver les mêmes répétitions, aucune montée ;
+   - PAUSE_LONGUE jours depuis la dernière fois, tous jours confondus :
+     90 % des charges et une répétition en réserve de plus (`allege`) ;
+   - séance suivante : si la séance allégée a tenu le bas de la fourchette
+     partout, retour aux charges d'avant la pause ; sinon on la refait.
+   Renvoie null quand la double progression normale s'applique. */
+const PAUSE_COURTE = 14;
+const PAUSE_LONGUE = 28;
+const PART_REPRISE = 0.9;
+function objectifDeReprise(fiche, derniere) {
+  if (!derniere.quand) return null;
+  const n = Math.max(derniere.series.length, fiche.series || 0);
+  const etendre = (series, part) => Array.from({ length: n }, (_, i) => {
+    const c = series[Math.min(i, series.length - 1)].charge;
+    if (c == null) return null;
+    return part === 1 ? c : Math.min(c, Math.round((c * part) / CRAN_MINIMUM) * CRAN_MINIMUM);
+  });
+  const resultat = (charges, reps, raison, options) => Object.assign({ charge: charges[0], charges, reps, raison, monte: false }, options);
+  const bas = fiche.reps_min != null ? fiche.reps_min : 0;
+  const haut = fiche.reps_max != null ? fiche.reps_max : Infinity;
+  const memesReps = Math.max(bas, Math.min(haut, derniere.series[0].reps));
+
+  const occ = occurrences(fiche.nom);
+  const depuis = joursDepuis((occ.length ? occ[occ.length - 1] : derniere).quand);
+  if (depuis >= PAUSE_LONGUE) {
+    return resultat(etendre(derniere.series, PART_REPRISE), memesReps,
+      'Reprise après ' + depuis + ' jours : 10 % de moins, une répétition en réserve de plus.', { allege: true, pause: depuis });
+  }
+
+  // La référence était-elle la séance allégée d'une reprise ?
+  const i = occ.findIndex((o) => o.quand === derniere.quand);
+  if (i > 0 && (new Date(derniere.quand) - new Date(occ[i - 1].quand)) / 86400000 >= PAUSE_LONGUE) {
+    const jour = codeCanonique(derniere.seance && derniere.seance.jour);
+    const avant = occ.slice(0, i).reverse().find((o) => codeCanonique(o.seance.jour) === jour) || occ[i - 1];
+    if (chargeDeReference(avant) > chargeDeReference(derniere)) {
+      if (derniere.series.every((s) => s.reps >= bas)) {
+        return resultat(etendre(avant.series, 1), bas || memesReps, "Reprise réussie : retour aux charges d'avant la pause.", { repsPartout: true });
+      }
+      return resultat(etendre(derniere.series, 1), memesReps, 'Reprise : mêmes charges, tenir ' + bas + ' répétitions partout avant de remonter.');
+    }
+  }
+
+  const age = joursDepuis(derniere.quand);
+  if (age >= PAUSE_COURTE) {
+    return resultat(etendre(derniere.series, 1), memesReps, 'Il y a ' + age + ' jours : mêmes charges, retrouver ' + memesReps + ' répétitions avant de monter.', { pause: age });
+  }
+  return null;
 }
 
 /* Garde-fou de saisie : une charge hors de 0,6 à 1,4 fois la dernière est

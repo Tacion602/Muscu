@@ -76,7 +76,7 @@ function rendreExercice() {
   html += '<div class="carte">' +
     '<div class="exo-entete"><div><h3>' + echapper(exo.nom) + '</h3><div class="exo-muscle">' + echapper(exo.muscle || '') +
     (fiche.series ? ' · ' + fiche.series + ' × ' + fiche.reps_min + '-' + fiche.reps_max : '') +
-    (fiche.rir && fiche.rir.length ? ' · RIR ' + fiche.rir.join('/') : '') + ' · repos ' + texteDuree(exo.repos_s || 90) + '</div></div>' +
+    (fiche.rir && fiche.rir.length ? ' · RIR ' + fiche.rir.map((r) => rirVise(r, objectif)).join('/') : '') + ' · repos ' + texteDuree(exo.repos_s || 90) + '</div></div>' +
     '<button class="icone" id="exo-menu" aria-label="Autres actions" data-icone="liste"></button></div>';
   if (exo.remplace) html += '<p class="petit texte-2" style="margin-top:6px">Remplace ' + echapper(exo.remplace) + ' pour cette séance.</p>';
   if (seance.deload) html += '<p class="puce attention" style="margin-top:8px">Deload : charges à 70 %, hors comparaisons</p>';
@@ -93,11 +93,13 @@ function rendreExercice() {
       (info.schema ? '<span class="credit">Everkinetic, CC BY-SA 4.0</span>' : '') + '</div>';
   }
   html += '<div class="exo-details">';
-  const consigne = consigneAffichee(seance.jour, exo.nom, fiche.consigne);
+  const consigne = fiche.consigne || '';
+  const note = notePersonnelle(seance.jour, exo.nom, consigne);
   // Consigne et réglage machine modifiables d'un appui (crayon), gardés
   // sur le téléphone et envoyés au classeur (8 novembre 2026 : « Machine »
   // devient « Réglage machine »).
-  html += '<button class="ligne-detail" id="exo-consigne"><span class="cle">Consigne</span><span class="val">' + (consigne ? echapper(consigne) : '<span class="texte-3">Ajouter une consigne</span>') + '</span><span class="crayon" data-icone="crayon"></span></button>';
+  if (consigne) html += '<button class="ligne-detail" id="exo-consigne"><span class="cle">Consigne</span><span class="val">' + echapper(consigne) + '</span></button>';
+  html += '<button class="ligne-detail" id="exo-note"><span class="cle">Ma note</span><span class="val">' + (note ? echapper(note) : '<span class="texte-3">Ajouter une note</span>') + '</span><span class="crayon" data-icone="crayon"></span></button>';
   const regl = reglagesMachine(exo.nom);
   html += '<button class="ligne-detail" id="exo-reglages"><span class="cle">Réglage machine</span><span class="val">' + (regl ? '<b>' + echapper(regl) + '</b>' : '<span class="texte-3">Siège, dossier, position</span>') + '</span><span class="crayon" data-icone="crayon"></span></button>';
   if (derniere && !objectif) html += '<div class="ligne-detail"><span class="cle">Dernière fois</span><span class="val num">' + ilYA(derniere.quand) + ' : ' + derniere.series.map((s) => formatNombre(s.charge) + '×' + s.reps + (s.rir != null ? ' @' + s.rir : '')).join(' · ') + '</span></div>';
@@ -119,17 +121,16 @@ function rendreExercice() {
   rendreBandeauMinuterie();
 
   $('exo-menu').addEventListener('click', menuExercice);
-  // Consigne longue repliée sur trois lignes (19 novembre 2026) : un
-  // premier appui la déplie, le crayon ou un second appui la modifie.
+  // Consigne longue repliée sur trois lignes (19 novembre 2026) : un appui
+  // la déplie ou la replie. Elle vient du programme et ne se modifie pas
+  // ici ; la note personnelle, dessous, se modifie d'un appui.
   const ligneConsigne = $('exo-consigne');
-  const valConsigne = ligneConsigne.querySelector('.val');
-  if (valConsigne.scrollHeight > valConsigne.clientHeight + 2) ligneConsigne.classList.add('repliable');
-  ligneConsigne.addEventListener('click', (ev) => {
-    if (ligneConsigne.classList.contains('repliable') && !ligneConsigne.classList.contains('deplie') && !ev.target.closest('.crayon')) {
-      ligneConsigne.classList.add('deplie'); return;
-    }
-    saisir('Consigne technique', consigne, 'Enregistrer', (t) => { enregistrerConsigne(seance.jour, exo.nom, t); rendreExercice(); toast('Consigne enregistrée.', 2000, 'succes'); }, true);
-  });
+  if (ligneConsigne) {
+    const valConsigne = ligneConsigne.querySelector('.val');
+    if (valConsigne.scrollHeight > valConsigne.clientHeight + 2) ligneConsigne.classList.add('repliable');
+    ligneConsigne.addEventListener('click', () => { if (ligneConsigne.classList.contains('repliable')) ligneConsigne.classList.toggle('deplie'); });
+  }
+  $('exo-note').addEventListener('click', () => saisir('Ma note', note, 'Enregistrer', (t) => { enregistrerConsigne(seance.jour, exo.nom, t); rendreExercice(); toast('Note enregistrée.', 2000, 'succes'); }, true));
   $('exo-reglages').addEventListener('click', () => saisir('Réglage machine', regl, 'Enregistrer', (t) => { enregistrerReglagesMachine(exo.nom, t); rendreExercice(); toast('Réglage enregistré.', 2000, 'succes'); }));
   $('ajouter-serie').addEventListener('click', () => {
     exo.series.push({ charge: null, reps: null, rir: null, faite: false, heure: null, restPause: false, cible: fiche.rir && fiche.rir.length ? fiche.rir[fiche.rir.length - 1] : null });
@@ -277,12 +278,12 @@ function rendreSeries() {
     const ligne = document.createElement('div');
     ligne.className = 'serie' + (serie.faite ? ' faite' : '') + (index === prochaine ? ' courante' : '');
     const reference = derniere ? derniere.series[index] : null;
-    const cibleRir = serie.cible != null ? serie.cible : (fiche.rir && fiche.rir.length ? fiche.rir[Math.min(index, fiche.rir.length - 1)] : null);
+    const cibleRir = rirVise(serie.cible != null ? serie.cible : (fiche.rir && fiche.rir.length ? fiche.rir[Math.min(index, fiche.rir.length - 1)] : null), objectif);
     // Filigrane série par série : la charge de cette série la dernière fois
     // (+ un pas si la montée est gagnée) ; les répétitions visées sur la
     // première, reps_min partout après une montée, la dernière fois sinon.
     const sugCharge = objectif ? objectif.charges[index] : (reference ? reference.charge : null);
-    const sugReps = objectif && (index === 0 || objectif.monte) ? objectif.reps : (reference ? reference.reps : (fiche.reps_min || null));
+    const sugReps = objectif && (index === 0 || objectif.monte || objectif.repsPartout) ? objectif.reps : (reference ? reference.reps : (fiche.reps_min || null));
     if (seance.deload && reference) { /* 70 % de la dernière fois */ }
 
     const n = document.createElement('div'); n.className = 'n num'; n.textContent = index + 1;
@@ -295,7 +296,9 @@ function rendreSeries() {
       b.className = (serie.rir === v ? 'choisi' : '') + (cibleRir === v ? ' cible' : '');
       b.setAttribute('aria-label', 'RIR ' + v);
       b.addEventListener('click', () => {
-        serie.rir = serie.rir === v ? null : v;
+        // Un RIR posé d'office à la cible se confirme d'un appui, il ne
+        // s'efface pas ; seul un RIR choisi à la main se retire en le retouchant.
+        serie.rir = serie.rir === v && !serie.rirAuto ? null : v;
         serie.rirAuto = false;
         enregistrerSeance();
         rir.querySelectorAll('button').forEach((x) => x.classList.toggle('choisi', Number(x.textContent) === serie.rir));
@@ -308,7 +311,8 @@ function rendreSeries() {
       ligne.classList.remove('hausse', 'baisse', 'stable', 'aberrante');
       if (chargeAberrante(serie.charge, derniere)) ligne.classList.add('aberrante');
       if (!serie.faite) return;
-      const c = comparerSeries(serie, reference, fiche);
+      // Séance allégée de reprise : plus léger exprès, pas un recul.
+      const c = objectif && objectif.allege ? null : comparerSeries(serie, reference, fiche);
       if (c) ligne.classList.add(c.sens);
     };
     champCharge.addEventListener('input', () => { serie.charge = nombreOuNull(champCharge.value); enregistrerSeance(); colorer(); });
@@ -355,6 +359,12 @@ function rendreSeries() {
   }
 }
 
+/* RIR visé d'une série : la cible du programme, un cran de plus lors d'une
+   séance allégée de reprise (trois au plus, dernier bouton). */
+function rirVise(cible, objectif) {
+  return cible != null && objectif && objectif.allege ? Math.min(3, Number(cible) + 1) : cible;
+}
+
 function champSerie(valeur, suggestion, libelle, role) {
   const input = document.createElement('input');
   input.type = 'text'; input.inputMode = 'decimal'; input.enterKeyHint = role === 'reps' ? 'done' : 'next';
@@ -383,7 +393,8 @@ function validerSerie(exo, serie, index, reference, fiche) {
   if (reglages.vibration && navigator.vibrate) navigator.vibrate(30);
   amorcerClavier();
   const repos = exo.repos_s || 90;
-  const c = comparerSeries(serie, reference, fiche);
+  const objectif = objectifExercice(fiche, referenceProgression(exo.nom, seance));
+  const c = objectif && objectif.allege ? null : comparerSeries(serie, reference, fiche);
   const comp = $('comparaison');
   if (comp && c) { comp.textContent = c.texte + (c.indicatif ? ' (RIR différent, indicatif)' : ''); comp.className = 'comparaison ' + c.sens; }
 
@@ -426,7 +437,8 @@ function poursuivreApresSerie(exo, repos, debutRepos) {
       const suivant = seance.exercices[indexExo];
       bilan.suivant = suivant.nom;
       bilan.reglages = reglagesMachine(suivant.nom);
-      bilan.consigne = consigneAffichee(seance.jour, suivant.nom, (ficheDuProgramme(suivant.nom) || {}).consigne);
+      const consigneSuivant = (ficheDuProgramme(suivant.nom) || {}).consigne || '';
+      bilan.consigne = notePersonnelle(seance.jour, suivant.nom, consigneSuivant) || consigneSuivant;
     } else { rendreSeries(); rendreJauge(); }
   } else { rendreSeries(); rendreJauge(); }
   focaliserProchaineSerie();
@@ -696,7 +708,10 @@ function rendreFin() {
     const premier = seance.exercices[0];
     const derniere = premier ? derniereFois(premier.nom, seance.id) : null;
     const s1 = premier ? seriesDeTravail(premier)[0] : null;
-    if (s1 && derniere) {
+    const objectifPremier = premier && derniere ? objectifExercice(ficheDuProgramme(premier.nom), referenceProgression(premier.nom, seance)) : null;
+    if (objectifPremier && objectifPremier.allege) {
+      html += '<p class="petit" style="margin-top:10px">Séance de reprise allégée : pas de comparaison avec la dernière fois.</p>';
+    } else if (s1 && derniere) {
       const c = comparerSeries(s1, derniere.series[0], ficheDuProgramme(premier.nom));
       if (c) html += '<p class="petit" style="margin-top:10px">Première série de ' + echapper(premier.nom) + ' : <span class="puce ' + c.sens + '">' + echapper(c.texte) + '</span>' + (c.indicatif ? ' <span class="texte-2">RIR différent, indicatif</span>' : '') + '</p>';
     }
