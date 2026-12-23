@@ -1119,7 +1119,7 @@ def test_une_restauration_ne_rend_pas_automatique_un_bloc_choisi(page):
     page.locator('.onglet[data-onglet="reglages"]').click()
     export = {"muscu2.bloc": {"programme": "A", "debut": "2026-01-01T00:00:00Z", "prolongation": 0, "auto": True}}
     page.set_input_files("#reglages-fichier", files=[{"name": "e.json", "mimeType": "application/json", "buffer": json.dumps(export).encode()}])
-    page.wait_for_function("document.querySelector('.toast') !== null")
+    page.wait_for_selector(".toast:has-text('Restauré')")
     bloc = page.evaluate("blocEnCours()")
     assert bloc["programme"] == "B" and not bloc.get("auto")
 
