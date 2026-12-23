@@ -46,7 +46,10 @@ function rendreReglages() {
     } catch (e) { etat.textContent = 'Échec : ' + e.message; }
   });
   $('r-programme').addEventListener('click', async () => {
-    try { await envoyer({ action: 'programme', programme }); toast('Programme sauvegardé dans le classeur.'); } catch (e) { toast('Échec : ' + e.message, 4000); }
+    // Les deux programmes, la lettre devant le nom du jour : le pont déployé
+    // n'a pas de colonne Programme.
+    const jours = Object.keys(programmesParLettre).sort().flatMap((l) => programmesParLettre[l].map((j) => Object.assign({}, j, { nom: l + ' ' + j.nom })));
+    try { await envoyer({ action: 'programme', programme: { jours } }); toast('Programme sauvegardé dans le classeur.'); } catch (e) { toast('Échec : ' + e.message, 4000); }
   });
   $('r-export').addEventListener('click', () => {
     const donnees = {}; Object.values(CLES).forEach((c) => { donnees[c] = lire(c, null); });
@@ -73,7 +76,7 @@ function rendreReglages() {
           const ajout = d[c].filter((x) => !connus.has(x[k]) && !(c === CLES.historique && seanceSupprimee(x)));
           if (c === CLES.historique) seances = ajout.length;
           ecrire(c, actuel.concat(ajout));
-        } else if (actuel == null || (Array.isArray(actuel) && !actuel.length)) {
+        } else if (actuel == null || (Array.isArray(actuel) && !actuel.length) || (c === CLES.bloc && actuel.auto)) {
           ecrire(c, d[c]);
         } else if (!Array.isArray(actuel) && typeof actuel === 'object' && !Array.isArray(d[c]) && typeof d[c] === 'object') {
           // Objets (réglages, consignes, réglages machine, douleurs) : champ par

@@ -204,7 +204,7 @@ const ICONE_TYPE = { muscu: 'halteres', cardio: 'course', gainage: 'gainage' };
    dans son code (règle de CLAUDE.md : rien de câblé sur les codes). */
 function iconeJourMuscu(jour) {
   const nom = formeDuNom(jour && jour.nom || '');
-  if (/push|pouss/.test(nom)) return 'push';
+  if (/push|pouss|pecs/.test(nom)) return 'push';
   if (/pull|tirag|dos/.test(nom)) return 'pull';
   if (/jambe|bas du corps|leg/.test(nom)) return 'jambes';
   if (/haut/.test(nom)) return 'hautmax';
@@ -226,8 +226,14 @@ function iconeSeance(s) {
     return { icone: ICONE_CARDIO[t] || 'course', libelle: t ? LIBELLE_CARDIO[t] + (types.length > 1 ? ' +' + (types.length - 1) : '') : 'Cardio' };
   }
   const jour = jourDe(s.jour);
-  const nom = jour ? jour.nom : s.jour;
-  return { icone: iconeJourMuscu(jour), libelle: nom.length > 7 ? nom.split(/\s+/)[0] : nom };
+  // Le nom gardé par la séance : J1 s'appelait Push avant le 23 décembre 2026.
+  const nom = s.nom || (jour ? jour.nom : s.jour);
+  // Nom long : son premier mot, ou le dernier si deux jours partagent le
+  // premier (Haut max et Haut pecs).
+  const mots = nom.split(/\s+/);
+  const partage = programme.jours.filter((j) => j.nom.split(/\s+/)[0] === mots[0] && j.type === 'muscu').length > 1;
+  const court = partage ? mots[mots.length - 1] : mots[0];
+  return { icone: iconeJourMuscu({ nom, exercices: jour ? jour.exercices : [] }), libelle: nom.length > 7 ? court.charAt(0).toUpperCase() + court.slice(1) : nom };
 }
 
 let decalageMois = 0;
@@ -338,7 +344,7 @@ rendus.etat = rendreEtat;
 /* ---------- Bilan mensuel ---------- */
 
 /* Volume de pectoraux sous surveillance (9 novembre 2026 : passé à
-   23 séries par semaine avec l'écarté de fin de J1, au-delà des 20 fixés
+   23 séries par semaine avec un écarté de fin de séance, au-delà des 20 fixés
    au départ). Signal quand au moins deux exercices de pectoraux reculent
    sur le mois, ou en recul deux séances de suite : piste de récupération
    insuffisante, à corriger d'abord par la série la plus récemment ajoutée.
@@ -351,7 +357,7 @@ function alerteVolumePectoraux(progres) {
     return (p && p.ecart < 0) || reculDouble(n, ficheDuProgramme(n));
   });
   if (enRecul.length < 2) return null;
-  return 'Pectoraux : ' + enRecul.join(', ') + ' reculent ce mois. Le volume est passé à 23 séries par semaine le 8 novembre ; si la tendance se confirme, retirer d\'abord l\'écarté de fin de J1.';
+  return 'Pectoraux : ' + enRecul.join(', ') + ' reculent ce mois. Le volume est de 23 séries par semaine ; si la tendance se confirme, retirer d\'abord l\'écarté de fin de Haut max.';
 }
 
 function rendreBilan() {

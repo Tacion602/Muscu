@@ -161,6 +161,9 @@ button.rangee:active { background: var(--fond-2); margin: 0 -14px; padding-left:
 .alerte svg { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-top: 1px; }
 .alerte b { font-weight: 600; }
 
+.choix-programme { margin-bottom: 4px; }
+.choix-programme .segment { flex: 1; justify-content: center; min-height: 44px; }
+.choix-programme p { margin-top: 8px; }
 .segments { display: flex; gap: 6px; flex-wrap: wrap; }
 .segment { min-height: 40px; padding: 0 14px; border-radius: 20px; background: var(--carte); border: 1px solid var(--trait); font-weight: 500; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; transition: background var(--vite), border-color var(--vite); }
 .segment.choisi { background: var(--accent); border-color: var(--accent); color: #fff; }

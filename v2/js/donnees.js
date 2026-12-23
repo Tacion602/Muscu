@@ -21,6 +21,7 @@ const CLES = {
   migration: 'muscu2.migration',
   dernierJour: 'muscu2.dernierJour',
   indispo: 'muscu2.joursIndispo',
+  bloc: 'muscu2.bloc',
 };
 
 const CLES_V1 = {
@@ -284,11 +285,78 @@ let programme = { version: 2, jours: [] };
 
 const JOUR_GAINAGE = { code: 'G', rang: 99, nom: 'Gainage', type: 'gainage', exercices: [] };
 
+/* Programmes A et B (23 décembre 2026, docs/SPEC_PROGRAMMES_AB.md) : même
+   semaine, mêmes codes de jour, exercices en partie différents. `programme`
+   reste celui en cours, que tout le reste de l'application lit. */
+let programmesParLettre = {};
+
 async function chargerProgramme() {
   const reponse = await fetch('data/programme.json', { cache: 'no-cache' });
   programme = await reponse.json();
-  if (!programme.jours.some((j) => j.code === 'G')) programme.jours.push(JOUR_GAINAGE);
-  programme.jours.sort((a, b) => a.rang - b.rang);
+  programmesParLettre = Object.assign({ A: programme.jours }, programme.variantes || {});
+  Object.values(programmesParLettre).forEach((jours) => {
+    if (!jours.some((j) => j.code === 'G')) jours.push(JOUR_GAINAGE);
+    jours.sort((a, b) => a.rang - b.rang);
+  });
+  if (!lire(CLES.bloc, null)) demarrerBloc('A', true);
+  appliquerBloc();
+}
+
+function appliquerBloc() {
+  programme.jours = programmesParLettre[blocEnCours().programme] || programmesParLettre.A;
+}
+
+/* ---------- Blocs ---------- */
+
+/* Un bloc dure BLOC_SEMAINES semaines actives, c'est-à-dire avec au moins
+   SEANCES_SEMAINE_ACTIVE séances de musculation : une absence ne l'use
+   pas. Durée pratique, aucune étude trouvée ne fixe la durée idéale.
+   `auto` marque le premier bloc, posé au lancement : une restauration de
+   fichier peut le remplacer. */
+const BLOC_SEMAINES = 8;
+const BLOC_PROLONGATION = 2;
+const SEANCES_SEMAINE_ACTIVE = 2;
+
+function blocEnCours() {
+  const b = lire(CLES.bloc, null);
+  return b && b.debut ? b : { programme: 'A', debut: new Date().toISOString(), prolongation: 0 };
+}
+
+function demarrerBloc(lettre, auto) {
+  const bloc = { programme: lettre, debut: new Date().toISOString(), prolongation: 0 };
+  if (auto) bloc.auto = true;
+  ecrire(CLES.bloc, bloc);
+}
+
+function lundiDe(date) {
+  const d = new Date(date);
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return cleDate(d);
+}
+
+/* `faites` : semaines actives achevées, la semaine en cours exclue. */
+function etatBloc() {
+  const bloc = blocEnCours();
+  const parSemaine = {};
+  historique().forEach((s) => {
+    if (s.type !== 'muscu' || !dansLeBloc(s)) return;
+    const l = lundiDe(s.fin);
+    parSemaine[l] = (parSemaine[l] || 0) + 1;
+  });
+  const actuelle = lundiDe(new Date());
+  const faites = Object.keys(parSemaine).filter((l) => l !== actuelle && parSemaine[l] >= SEANCES_SEMAINE_ACTIVE).length;
+  const total = BLOC_SEMAINES + (bloc.prolongation || 0);
+  return { programme: bloc.programme, faites, total, semaine: Math.min(faites + 1, total), fini: faites >= total };
+}
+
+function dansLeBloc(s) {
+  const bloc = blocEnCours();
+  return !!s.fin && (s.programme || 'A') === bloc.programme && new Date(s.fin) >= new Date(bloc.debut);
+}
+
+function autreProgramme() {
+  return Object.keys(programmesParLettre).find((l) => l !== blocEnCours().programme) || null;
 }
 
 function jourDe(code) {
@@ -332,16 +400,20 @@ function memeExercice(a, b) {
 
 function nomsConnus() {
   const noms = new Map();
-  programme.jours.forEach((j) => (j.exercices || []).forEach((e) => noms.set(formeDuNom(e.nom), e.nom)));
+  Object.values(programmesParLettre).flat().forEach((j) => (j.exercices || []).forEach((e) => noms.set(formeDuNom(e.nom), e.nom)));
   historique().forEach((s) => (s.exercices || []).forEach((e) => {
     if (!noms.has(formeDuNom(e.nom))) noms.set(formeDuNom(e.nom), e.nom);
   }));
   return [...noms.values()].sort((a, b) => a.localeCompare(b, 'fr'));
 }
 
-/* Fiche du programme pour un nom d'exercice, quel que soit le jour. */
-function ficheDuProgramme(nom) {
-  for (const j of programme.jours) {
+/* Fiche du programme pour un nom d'exercice : celle du jour `code` d'abord
+   (la traction est prescrite en 8-10 à Haut max et en 6-8 à Pull), puis
+   celle d'un autre jour, puis celle de l'autre programme. */
+function ficheDuProgramme(nom, code) {
+  const jour = code ? jourDe(code) : null;
+  const jours = (jour ? [jour] : []).concat(programme.jours, ...Object.values(programmesParLettre));
+  for (const j of jours) {
     const e = (j.exercices || []).find((x) => memeExercice(x.nom, nom));
     if (e) return e;
   }
@@ -377,12 +449,14 @@ function derniereFois(nomExo, saufId) {
    plusieurs jours du programme, la dernière fois sur le même jour, à la
    même place dans la séance ; sinon la dernière fois tout court. Comparer
    un développé machine 1er au J5 à celui fait 3e au J1 mêlait fatigue et
-   progrès. */
+   progrès. Depuis le 23 décembre 2026, le même jour ne compte que dans le
+   bloc en cours : au retour du programme A, sa dernière séance daterait de
+   huit semaines alors que l'exercice a continué en B. */
 function referenceProgression(nomExo, seanceCourante) {
   const jour = seanceCourante && seanceCourante.jour;
   const jours = ((programme && programme.jours) || []).filter((j) => (j.exercices || []).some((e) => memeExercice(e.nom, nomExo)));
   if (jour && jours.length > 1) {
-    const memeJour = occurrences(nomExo, seanceCourante.id).filter((o) => codeCanonique(o.seance.jour) === codeCanonique(jour));
+    const memeJour = occurrences(nomExo, seanceCourante.id).filter((o) => codeCanonique(o.seance.jour) === codeCanonique(jour) && dansLeBloc(o.seance));
     if (memeJour.length) return memeJour[memeJour.length - 1];
   }
   return derniereFois(nomExo, seanceCourante && seanceCourante.id);

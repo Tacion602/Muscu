@@ -18,7 +18,7 @@ function e1rm(charge, reps) {
    de lest, même si leur nom contient encore « machine » (5 novembre 2026). */
 function pasDeCharge(nomExo) {
   const f = formeDuNom(nomExo);
-  if (/traction/.test(f)) return 2.5;
+  if (/traction|bulgare/.test(f)) return 2.5;
   if (/presse|hack|squat|machine|tirage|rowing|extension jambes|leg curl|hanche|mollets/.test(f)) return 5;
   if (/halter|curl|elevation|poulie|face pull|ecarte|dips|banc|overhead|corde/.test(f)) return 2.5;
   return 2.5;
@@ -283,17 +283,20 @@ function frequenceDuJour(code) {
    26 septembre 2026). Les couples sont lus dans le programme : deux jours
    de musculation qui partagent un muscle de priorité 1. */
 const ESPACEMENT_MIN_JOURS = 3;
-const PRIORITES_MUSCLES = ['pectoraux', 'grand dorsal', 'deltoide lateral', 'deltoïde latéral', 'deltoide anterieur', 'biceps', 'triceps', 'quadriceps', 'grand fessier', 'mollets'];
+/* Un seul exercice d'écarté (Pull) n'est pas une séance de pectoraux : sans
+   ce seuil, la semaine normale avertissait à chaque Pull. */
+const ESPACEMENT_SERIES_MIN = 6;
+const PRIORITES_MUSCLES = ['pectoraux', 'grand dorsal', 'biceps', 'deltoide lateral', 'deltoïde latéral', 'deltoide anterieur', 'deltoide posterieur', 'triceps', 'quadriceps', 'grand fessier', 'mollets'];
 
 function avertissementEspacement(code) {
   const jour = jourDe(code);
   if (!jour || jour.type !== 'muscu') return null;
-  const muscles = new Set((jour.exercices || []).map((e) => formeDuNom(e.muscle)));
   const prioritaire = PRIORITES_MUSCLES[0];
-  if (!muscles.has(prioritaire)) return null;
+  const charge = (j) => (j.exercices || []).reduce((n, e) => n + (formeDuNom(e.muscle) === prioritaire ? e.series : 0), 0) >= ESPACEMENT_SERIES_MIN;
+  if (!charge(jour)) return null;
   for (const autre of programme.jours) {
     if (autre.code === code || autre.type !== 'muscu') continue;
-    if (!(autre.exercices || []).some((e) => formeDuNom(e.muscle) === prioritaire)) continue;
+    if (!charge(autre)) continue;
     const derniere = derniereSeanceDuJour(autre.code);
     if (!derniere) continue;
     const ecart = joursDepuis(derniere.fin);

@@ -1,7 +1,7 @@
 {
-  "version": 2,
+  "version": 3,
   "origine": "fichier classeur/Programme.csv",
-  "importe_le": "2026-12-22T15:00:47+00:00",
+  "importe_le": "2026-12-23T07:46:11+00:00",
   "jours": [
     {
       "code": "J5",
@@ -12,10 +12,11 @@
         {
           "numero": 1,
           "nom": "Developpe machine",
-          "series": 3,
+          "series": 4,
           "reps_min": 8,
           "reps_max": 10,
           "rir": [
+            2,
             2,
             1,
             1
@@ -69,23 +70,6 @@
         },
         {
           "numero": 4,
-          "nom": "Developpe epaules machine",
-          "series": 3,
-          "reps_min": 8,
-          "reps_max": 12,
-          "rir": [
-            2,
-            2,
-            2
-          ],
-          "repos_s": 90,
-          "muscle": "Deltoide anterieur",
-          "consigne": "Siege regle pour des poignees a hauteur d'epaules, dos plaque au dossier, coudes un peu en avant. Descente en 2 s, charge legere. Douleur sur le dessus de l'epaule : arreter l'exercice ; deux seances avec douleur, il sort du programme. Erreur frequente : cambrer pour pousser plus lourd.",
-          "reglages": "",
-          "substituts": []
-        },
-        {
-          "numero": 5,
           "nom": "Curl marteau",
           "series": 3,
           "reps_min": 8,
@@ -104,8 +88,25 @@
           ]
         },
         {
+          "numero": 5,
+          "nom": "Developpe epaules machine",
+          "series": 3,
+          "reps_min": 8,
+          "reps_max": 12,
+          "rir": [
+            2,
+            2,
+            2
+          ],
+          "repos_s": 90,
+          "muscle": "Deltoide anterieur",
+          "consigne": "Siege regle pour des poignees a hauteur d'epaules, dos plaque au dossier, coudes un peu en avant. Descente en 2 s, charge legere. Douleur sur le dessus de l'epaule : arreter l'exercice ; deux seances avec douleur, il sort du programme. Erreur frequente : cambrer pour pousser plus lourd.",
+          "reglages": "",
+          "substituts": []
+        },
+        {
           "numero": 6,
-          "nom": "FACE PULL",
+          "nom": "Ecarte poulie horizontale hauteur poitrine",
           "series": 3,
           "reps_min": 12,
           "reps_max": 15,
@@ -114,31 +115,12 @@
             1,
             1
           ],
-          "repos_s": 60,
-          "muscle": "Deltoide posterieur",
-          "consigne": "Poulie a hauteur du visage, corde. Tirer vers le front en ecartant les mains, coudes hauts, rotation externe en fin de mouvement, 1 s. Retour en 2 s. Erreur frequente : coudes qui descendent, le mouvement devient un rowing.",
-          "reglages": "",
-          "substituts": [
-            "Oiseau inverse machine"
-          ]
-        },
-        {
-          "numero": 7,
-          "nom": "Extension triceps poulie barre",
-          "series": 3,
-          "reps_min": 10,
-          "reps_max": 12,
-          "rir": [
-            2,
-            1,
-            1
-          ],
           "repos_s": 75,
-          "muscle": "Triceps",
-          "consigne": "Coudes colles au buste et fixes, epaules basses. Extension complete en bas, 1 s, remontee controlee en 2 s jusqu'a 90 degres. Prise inversee ou neutre selon confort du coude. Erreur frequente : coudes qui avancent et buste qui pese sur la barre.",
+          "muscle": "Pectoraux",
+          "consigne": "Poulies a hauteur de poitrine, un pas en avant, omoplates serrees et basses. Coudes legerement flechis, angle fixe. Amener les mains devant la poitrine, contraction 1 s, retour en 2 s jusqu'a l'etirement. Erreur frequente : laisser les poulies tirer les bras en arriere et enrouler les epaules.",
           "reglages": "",
           "substituts": [
-            "Extension triceps overhead corde"
+            "Ecarte poulie basse vers le haut"
           ]
         }
       ]
@@ -215,6 +197,25 @@
         },
         {
           "numero": 4,
+          "nom": "Extension triceps poulie barre",
+          "series": 3,
+          "reps_min": 10,
+          "reps_max": 12,
+          "rir": [
+            2,
+            1,
+            1
+          ],
+          "repos_s": 75,
+          "muscle": "Triceps",
+          "consigne": "Coudes colles au buste et fixes, epaules basses. Extension complete en bas, 1 s, remontee controlee en 2 s jusqu'a 90 degres. Prise inversee ou neutre selon confort du coude. Erreur frequente : coudes qui avancent et buste qui pese sur la barre.",
+          "reglages": "",
+          "substituts": [
+            "Extension triceps overhead corde"
+          ]
+        },
+        {
+          "numero": 5,
           "nom": "Curl incline halteres",
           "series": 3,
           "reps_min": 8,
@@ -233,7 +234,7 @@
           ]
         },
         {
-          "numero": 5,
+          "numero": 6,
           "nom": "Oiseau inverse machine",
           "series": 3,
           "reps_min": 12,
@@ -330,6 +331,23 @@
         },
         {
           "numero": 5,
+          "nom": "Abduction de hanche machine",
+          "series": 3,
+          "reps_min": 12,
+          "reps_max": 15,
+          "rir": [
+            2,
+            1,
+            1
+          ],
+          "repos_s": 60,
+          "muscle": "Abducteurs et moyen fessier",
+          "consigne": "Buste legerement penche en avant. Ouvrir les cuisses en 1 s, tenir 1 s, revenir en 2 s sans laisser claquer la charge. Seul travail d'abduction du programme. Erreur frequente : utiliser l'elan du buste.",
+          "reglages": "",
+          "substituts": []
+        },
+        {
+          "numero": 6,
           "nom": "Mollets debout unilatéral",
           "series": 4,
           "reps_min": 10,
@@ -347,7 +365,7 @@
           "substituts": []
         },
         {
-          "numero": 6,
+          "numero": 7,
           "nom": "Rear kick machine",
           "series": 3,
           "reps_min": 10,
@@ -362,30 +380,13 @@
           "consigne": "Par jambe. Bassin fixe, buste stable. Pousser le talon vers l'arriere et le haut en contractant le fessier, 1 s en haut, retour en 2 s. Erreur frequente : cambrer le bas du dos pour monter la jambe plus haut.",
           "reglages": "",
           "substituts": []
-        },
-        {
-          "numero": 7,
-          "nom": "Abduction de hanche machine",
-          "series": 3,
-          "reps_min": 12,
-          "reps_max": 15,
-          "rir": [
-            2,
-            1,
-            1
-          ],
-          "repos_s": 60,
-          "muscle": "Abducteurs et moyen fessier",
-          "consigne": "Buste legerement penche en avant. Ouvrir les cuisses en 1 s, tenir 1 s, revenir en 2 s sans laisser claquer la charge. Seul travail d'abduction du programme. Erreur frequente : utiliser l'elan du buste.",
-          "reglages": "",
-          "substituts": []
         }
       ]
     },
     {
       "code": "J1",
       "rang": 5,
-      "nom": "Push",
+      "nom": "Haut pecs",
       "type": "muscu",
       "exercices": [
         {
@@ -410,12 +411,30 @@
         },
         {
           "numero": 2,
+          "nom": "Tirage vertical prise large",
+          "series": 3,
+          "reps_min": 10,
+          "reps_max": 12,
+          "rir": [
+            2,
+            1,
+            1
+          ],
+          "repos_s": 90,
+          "muscle": "Grand dorsal",
+          "consigne": "Poitrine haute, legere inclinaison du buste vers l'arriere. Amener la barre a la clavicule en tirant les coudes vers le bas, 1 s, remontee en 2 s jusqu'aux bras tendus. Erreur frequente : cambrer excessivement et tirer avec le buste.",
+          "reglages": "",
+          "substituts": [
+            "Lat pull-in unilateral poulie a genoux"
+          ]
+        },
+        {
+          "numero": 3,
           "nom": "Dips buste penche",
-          "series": 4,
+          "series": 3,
           "reps_min": 8,
           "reps_max": 10,
           "rir": [
-            2,
             2,
             1,
             1
@@ -429,8 +448,8 @@
           ]
         },
         {
-          "numero": 3,
-          "nom": "Developpe machine",
+          "numero": 4,
+          "nom": "Curl pupitre",
           "series": 3,
           "reps_min": 8,
           "reps_max": 10,
@@ -439,52 +458,16 @@
             1,
             1
           ],
-          "repos_s": 120,
-          "muscle": "Pectoraux",
-          "consigne": "Omoplates serrees et basses, poignees a hauteur du milieu de la poitrine. Descente controlee en 2 s jusqu'a l'etirement des pectoraux, pousser sans verrouiller les coudes. Erreur frequente : decoller le dos du dossier en fin de serie.",
-          "reglages": "POS 1",
-          "substituts": [
-            "Dips buste penche"
-          ]
-        },
-        {
-          "numero": 4,
-          "nom": "Developpe epaules machine",
-          "series": 3,
-          "reps_min": 8,
-          "reps_max": 12,
-          "rir": [
-            2,
-            2,
-            2
-          ],
           "repos_s": 90,
-          "muscle": "Deltoide anterieur",
-          "consigne": "Siege regle pour des poignees a hauteur d'epaules, dos plaque au dossier, coudes un peu en avant. Descente en 2 s, charge legere. Douleur sur le dessus de l'epaule : arreter l'exercice ; deux seances avec douleur, il sort du programme. Erreur frequente : cambrer pour pousser plus lourd.",
+          "muscle": "Biceps",
+          "consigne": "Bras cales sur le pupitre, descente en 2-3 s jusqu'aux bras presque tendus sans verrouiller, remontee sans elan. Erreur frequente : decoller les bras du support pour finir la serie.",
           "reglages": "",
-          "substituts": []
+          "substituts": [
+            "Curl marteau"
+          ]
         },
         {
           "numero": 5,
-          "nom": "Extension triceps overhead corde",
-          "series": 3,
-          "reps_min": 10,
-          "reps_max": 12,
-          "rir": [
-            2,
-            1,
-            1
-          ],
-          "repos_s": 90,
-          "muscle": "Triceps",
-          "consigne": "Dos a la poulie, bras au-dessus de la tete, coudes serres et immobiles. Laisser descendre la corde derriere la tete en 2 s pour etirer la longue portion, puis tendre completement en ecartant la corde. Erreur frequente : coudes qui s'ouvrent et buste qui bascule pour aider.",
-          "reglages": "",
-          "substituts": [
-            "Extension triceps poulie barre"
-          ]
-        },
-        {
-          "numero": 6,
           "nom": "Ecarte poulie basse vers le haut",
           "series": 3,
           "reps_min": 12,
@@ -501,6 +484,23 @@
           "substituts": [
             "Ecarte poulie horizontale hauteur poitrine"
           ]
+        },
+        {
+          "numero": 6,
+          "nom": "Developpe epaules machine",
+          "series": 3,
+          "reps_min": 8,
+          "reps_max": 12,
+          "rir": [
+            2,
+            2,
+            2
+          ],
+          "repos_s": 90,
+          "muscle": "Deltoide anterieur",
+          "consigne": "Siege regle pour des poignees a hauteur d'epaules, dos plaque au dossier, coudes un peu en avant. Descente en 2 s, charge legere. Douleur sur le dessus de l'epaule : arreter l'exercice ; deux seances avec douleur, il sort du programme. Erreur frequente : cambrer pour pousser plus lourd.",
+          "reglages": "",
+          "substituts": []
         }
       ]
     },
@@ -511,5 +511,500 @@
       "type": "cardio",
       "exercices": []
     }
-  ]
+  ],
+  "variantes": {
+    "B": [
+      {
+        "code": "J5",
+        "rang": 1,
+        "nom": "Haut max",
+        "type": "muscu",
+        "exercices": [
+          {
+            "numero": 1,
+            "nom": "Developpe incline banc",
+            "series": 4,
+            "reps_min": 6,
+            "reps_max": 8,
+            "rir": [
+              2,
+              2,
+              1,
+              1
+            ],
+            "repos_s": 150,
+            "muscle": "Pectoraux",
+            "consigne": "Banc a 30 degres. Omoplates serrees et basses, pieds ancres, legere cambrure naturelle. Barre ou halteres descendent vers le haut de la poitrine en 2 s, coudes a 45-60 degres du buste. Pousser sans verrouiller. Erreur frequente : epaules qui remontent vers les oreilles, ce qui transfere la charge aux deltoides.",
+            "reglages": "",
+            "substituts": [
+              "Developpe machine"
+            ]
+          },
+          {
+            "numero": 2,
+            "nom": "Traction prise neutre machine assistee",
+            "series": 4,
+            "reps_min": 8,
+            "reps_max": 10,
+            "rir": [
+              2,
+              2,
+              1,
+              1
+            ],
+            "repos_s": 150,
+            "muscle": "Grand dorsal",
+            "consigne": "Partir bras tendus, epaules basses. Tirer les coudes vers les hanches jusqu'au menton au-dessus des poignees, descente controlee en 2 s. Charger des que le haut de la fourchette est atteint. Erreur frequente : demi-amplitude en bas et elan des jambes.",
+            "reglages": "",
+            "substituts": [
+              "Tirage vertical prise large"
+            ]
+          },
+          {
+            "numero": 3,
+            "nom": "Developpe machine",
+            "series": 3,
+            "reps_min": 10,
+            "reps_max": 12,
+            "rir": [
+              2,
+              1,
+              1
+            ],
+            "repos_s": 120,
+            "muscle": "Pectoraux",
+            "consigne": "Omoplates serrees et basses, poignees a hauteur du milieu de la poitrine. Descente controlee en 2 s jusqu'a l'etirement des pectoraux, pousser sans verrouiller les coudes. Erreur frequente : decoller le dos du dossier en fin de serie.",
+            "reglages": "POS 1",
+            "substituts": [
+              "Dips buste penche"
+            ]
+          },
+          {
+            "numero": 4,
+            "nom": "Curl incline halteres",
+            "series": 3,
+            "reps_min": 8,
+            "reps_max": 10,
+            "rir": [
+              2,
+              1,
+              1
+            ],
+            "repos_s": 90,
+            "muscle": "Biceps",
+            "consigne": "Banc a 45-60 degres, bras pendants en arriere du buste pour etirer la longue portion. Monter sans avancer les coudes, descente en 2-3 s jusqu'aux bras tendus. Erreur frequente : coudes qui remontent vers l'avant en fin de serie.",
+            "reglages": "",
+            "substituts": [
+              "Curl marteau"
+            ]
+          },
+          {
+            "numero": 5,
+            "nom": "Elevation laterale halteres",
+            "series": 3,
+            "reps_min": 12,
+            "reps_max": 15,
+            "rir": [
+              2,
+              1,
+              1
+            ],
+            "repos_s": 75,
+            "muscle": "Deltoide lateral",
+            "consigne": "Reprise apres douleur : commencer tres leger. Bras legerement en avant du corps, coudes souples, monter jusqu'a hauteur d'epaule, pas au-dela, descente en 2 s. Douleur sur le dessus de l'epaule : arreter l'exercice ; si elle revient, il sort du programme. Erreur frequente : elan du buste et epaules qui montent vers les oreilles.",
+            "reglages": "",
+            "substituts": []
+          },
+          {
+            "numero": 6,
+            "nom": "Ecarte poulie horizontale hauteur poitrine",
+            "series": 3,
+            "reps_min": 12,
+            "reps_max": 15,
+            "rir": [
+              2,
+              1,
+              1
+            ],
+            "repos_s": 75,
+            "muscle": "Pectoraux",
+            "consigne": "Poulies a hauteur de poitrine, un pas en avant, omoplates serrees et basses. Coudes legerement flechis, angle fixe. Amener les mains devant la poitrine, contraction 1 s, retour en 2 s jusqu'a l'etirement. Erreur frequente : laisser les poulies tirer les bras en arriere et enrouler les epaules.",
+            "reglages": "",
+            "substituts": [
+              "Ecarte poulie basse vers le haut"
+            ]
+          }
+        ]
+      },
+      {
+        "code": "J2",
+        "rang": 2,
+        "nom": "Cardio",
+        "type": "cardio",
+        "exercices": []
+      },
+      {
+        "code": "J3",
+        "rang": 3,
+        "nom": "Pull",
+        "type": "muscu",
+        "exercices": [
+          {
+            "numero": 1,
+            "nom": "Traction prise neutre machine assistee",
+            "series": 4,
+            "reps_min": 6,
+            "reps_max": 8,
+            "rir": [
+              2,
+              2,
+              1,
+              1
+            ],
+            "repos_s": 150,
+            "muscle": "Grand dorsal",
+            "consigne": "Partir bras tendus, epaules basses. Tirer les coudes vers les hanches jusqu'au menton au-dessus des poignees, descente controlee en 2 s. Charger des que le haut de la fourchette est atteint. Erreur frequente : demi-amplitude en bas et elan des jambes.",
+            "reglages": "",
+            "substituts": [
+              "Tirage vertical prise large"
+            ]
+          },
+          {
+            "numero": 2,
+            "nom": "Ecarte poulie horizontale hauteur poitrine",
+            "series": 3,
+            "reps_min": 12,
+            "reps_max": 15,
+            "rir": [
+              2,
+              1,
+              1
+            ],
+            "repos_s": 75,
+            "muscle": "Pectoraux",
+            "consigne": "Poulies a hauteur de poitrine, un pas en avant, omoplates serrees et basses. Coudes legerement flechis, angle fixe. Amener les mains devant la poitrine, contraction 1 s, retour en 2 s jusqu'a l'etirement. Erreur frequente : laisser les poulies tirer les bras en arriere et enrouler les epaules.",
+            "reglages": "",
+            "substituts": [
+              "Ecarte poulie basse vers le haut"
+            ]
+          },
+          {
+            "numero": 3,
+            "nom": "Rowing unilateral machine ou haltere",
+            "series": 4,
+            "reps_min": 8,
+            "reps_max": 10,
+            "rir": [
+              2,
+              2,
+              1,
+              1
+            ],
+            "repos_s": 120,
+            "muscle": "Grand dorsal",
+            "consigne": "Buste stable, dos plat. Tirer le coude vers la hanche, pas vers le plafond, coude proche du corps, 1 s en haut. Descente en 2 s jusqu'a l'etirement complet du dos. Erreur frequente : rotation du buste pour finir le mouvement.",
+            "reglages": "",
+            "substituts": []
+          },
+          {
+            "numero": 4,
+            "nom": "Extension triceps overhead corde",
+            "series": 3,
+            "reps_min": 10,
+            "reps_max": 12,
+            "rir": [
+              2,
+              1,
+              1
+            ],
+            "repos_s": 90,
+            "muscle": "Triceps",
+            "consigne": "Dos a la poulie, bras au-dessus de la tete, coudes serres et immobiles. Laisser descendre la corde derriere la tete en 2 s pour etirer la longue portion, puis tendre completement en ecartant la corde. Erreur frequente : coudes qui s'ouvrent et buste qui bascule pour aider.",
+            "reglages": "",
+            "substituts": [
+              "Extension triceps poulie barre"
+            ]
+          },
+          {
+            "numero": 5,
+            "nom": "Curl pupitre",
+            "series": 3,
+            "reps_min": 8,
+            "reps_max": 10,
+            "rir": [
+              2,
+              1,
+              1
+            ],
+            "repos_s": 90,
+            "muscle": "Biceps",
+            "consigne": "Bras cales sur le pupitre, descente en 2-3 s jusqu'aux bras presque tendus sans verrouiller, remontee sans elan. Erreur frequente : decoller les bras du support pour finir la serie.",
+            "reglages": "",
+            "substituts": [
+              "Curl marteau"
+            ]
+          },
+          {
+            "numero": 6,
+            "nom": "Oiseau inverse machine",
+            "series": 3,
+            "reps_min": 12,
+            "reps_max": 15,
+            "rir": [
+              2,
+              1,
+              1
+            ],
+            "repos_s": 75,
+            "muscle": "Deltoide posterieur",
+            "consigne": "Poitrine contre le support, bras quasi tendus, prise neutre. Ouvrir les bras jusqu'a la ligne des epaules, 1 s, retour en 2 s. Charge legere. Erreur frequente : serrer les omoplates et tirer avec le dos plutot qu'avec l'arriere des epaules.",
+            "reglages": "",
+            "substituts": [
+              "FACE PULL"
+            ]
+          }
+        ]
+      },
+      {
+        "code": "J4",
+        "rang": 4,
+        "nom": "Jambes",
+        "type": "muscu",
+        "exercices": [
+          {
+            "numero": 1,
+            "nom": "PRESSE A CUISSE / HACK SQUAT",
+            "series": 4,
+            "reps_min": 8,
+            "reps_max": 10,
+            "rir": [
+              2,
+              2,
+              1,
+              1
+            ],
+            "repos_s": 150,
+            "muscle": "Quadriceps",
+            "consigne": "Hack squat prioritaire s'il est disponible. Pieds a largeur de hanches, genoux dans l'axe des pieds. Descente en 2 s jusqu'a 90 degres minimum, sans decoller le bassin du dossier. Pousser sans verrouiller les genoux. Erreur frequente : le bas du dos qui s'enroule en bas du mouvement.",
+            "reglages": "",
+            "substituts": []
+          },
+          {
+            "numero": 2,
+            "nom": "LEG CURL ALLONGE",
+            "series": 3,
+            "reps_min": 8,
+            "reps_max": 12,
+            "rir": [
+              2,
+              1,
+              1
+            ],
+            "repos_s": 90,
+            "muscle": "Ischio-jambiers et fessiers",
+            "consigne": "Bassin plaque au banc, ne pas le laisser decoller (compensation lombaire sinon). Flexion complete du genou sans a-coup, 1 s en haut. Pointe de pied flechie plutot que tendue, pour limiter les mollets. Retour en 2-3 s, ne pas laisser tomber.",
+            "reglages": "",
+            "substituts": []
+          },
+          {
+            "numero": 3,
+            "nom": "Squat bulgare halteres",
+            "series": 3,
+            "reps_min": 8,
+            "reps_max": 12,
+            "rir": [
+              2,
+              1,
+              1
+            ],
+            "repos_s": 120,
+            "muscle": "Quadriceps",
+            "consigne": "Par jambe, charge = un haltere. Pied arriere sur un banc, pied avant assez loin pour garder le talon au sol. Descente en 2 s, buste droit pour viser les quadriceps, genou dans l'axe du pied. Premiere seance : trouver l'equilibre avec une charge legere. Erreur frequente : pousser avec la jambe arriere.",
+            "reglages": "",
+            "substituts": []
+          },
+          {
+            "numero": 4,
+            "nom": "Mollets debout unilatéral",
+            "series": 4,
+            "reps_min": 10,
+            "reps_max": 15,
+            "rir": [
+              2,
+              2,
+              1,
+              1
+            ],
+            "repos_s": 75,
+            "muscle": "Mollets",
+            "consigne": "Talon le plus bas possible, pause 2 secondes en position basse etiree, montee complete sur la pointe, sans rebond. Genou tendu mais pas verrouille. Erreur frequente : rebondir en bas et raccourcir l'amplitude.",
+            "reglages": "",
+            "substituts": []
+          },
+          {
+            "numero": 5,
+            "nom": "SOULEVE DE TERRE ROUMAIN",
+            "series": 3,
+            "reps_min": 8,
+            "reps_max": 10,
+            "rir": [
+              2,
+              2,
+              1
+            ],
+            "repos_s": 120,
+            "muscle": "Ischio-jambiers et fessiers",
+            "consigne": "Dos neutre, genoux legerement flechis et fixes. Pousser les hanches vers l'arriere, barre ou halteres le long des cuisses, descente en 2-3 s jusqu'a l'etirement des ischios. Remonter en serrant les fessiers. Erreur frequente : arrondir le dos pour descendre plus bas.",
+            "reglages": "",
+            "substituts": []
+          },
+          {
+            "numero": 6,
+            "nom": "Extension jambes unilatéral",
+            "series": 3,
+            "reps_min": 12,
+            "reps_max": 15,
+            "rir": [
+              2,
+              1,
+              1
+            ],
+            "repos_s": 90,
+            "muscle": "Quadriceps",
+            "consigne": "Dossier regle pour aligner le genou avec l'axe de la machine. Amplitude complete, pause d'1 s en contraction haute, descente en 2 s. Erreur frequente : decoller les fesses du siege pour finir la serie.",
+            "reglages": "",
+            "substituts": []
+          }
+        ]
+      },
+      {
+        "code": "J1",
+        "rang": 5,
+        "nom": "Haut pecs",
+        "type": "muscu",
+        "exercices": [
+          {
+            "numero": 1,
+            "nom": "Developpe couche halteres",
+            "series": 4,
+            "reps_min": 8,
+            "reps_max": 10,
+            "rir": [
+              2,
+              2,
+              1,
+              1
+            ],
+            "repos_s": 150,
+            "muscle": "Pectoraux",
+            "consigne": "Banc plat, omoplates serrees et basses. Descente en 2 s jusqu'a l'etirement complet des pectoraux, coudes a 45 degres du buste, halteres a hauteur du milieu de la poitrine. Pousser en rapprochant les halteres sans les cogner. Erreur frequente : coudes a 90 degres du buste, qui chargent l'epaule.",
+            "reglages": "",
+            "substituts": [
+              "Dips buste penche"
+            ]
+          },
+          {
+            "numero": 2,
+            "nom": "Lat pull-in unilateral poulie a genoux",
+            "series": 3,
+            "reps_min": 10,
+            "reps_max": 12,
+            "rir": [
+              2,
+              1,
+              1
+            ],
+            "repos_s": 90,
+            "muscle": "Grand dorsal",
+            "consigne": "A genoux, poulie haute, bras quasi tendu. Amener la main vers la hanche en gardant le coude fixe, 1 s en bas, retour en 2 s jusqu'a l'etirement du dos. Travaille le dos en laissant le biceps frais pour le curl suivant. Erreur frequente : plier le coude et tourner le buste.",
+            "reglages": "",
+            "substituts": [
+              "Tirage vertical prise large"
+            ]
+          },
+          {
+            "numero": 3,
+            "nom": "Dips buste penche",
+            "series": 3,
+            "reps_min": 8,
+            "reps_max": 10,
+            "rir": [
+              2,
+              1,
+              1
+            ],
+            "repos_s": 120,
+            "muscle": "Pectoraux",
+            "consigne": "Buste penche vers l'avant d'environ 30 degres, coudes legerement ecartes. Descendre en 2 s jusqu'a l'etirement des pectoraux, epaules au plus a hauteur des coudes. Remonter sans verrouiller. Erreur frequente : buste droit, qui deplace le travail vers les triceps.",
+            "reglages": "",
+            "substituts": [
+              "Developpe machine"
+            ]
+          },
+          {
+            "numero": 4,
+            "nom": "Curl marteau",
+            "series": 3,
+            "reps_min": 8,
+            "reps_max": 10,
+            "rir": [
+              2,
+              1,
+              1
+            ],
+            "repos_s": 90,
+            "muscle": "Biceps",
+            "consigne": "Prise neutre, pouces vers le haut, coudes colles au buste. Monter sans balancer le buste, descente en 2 s jusqu'aux bras tendus. Travaille surtout le brachial et le long supinateur, en complement du curl incline. Erreur frequente : elan des hanches.",
+            "reglages": "",
+            "substituts": [
+              "Curl pupitre"
+            ]
+          },
+          {
+            "numero": 5,
+            "nom": "Ecarte poulie basse vers le haut",
+            "series": 3,
+            "reps_min": 12,
+            "reps_max": 15,
+            "rir": [
+              2,
+              1,
+              1
+            ],
+            "repos_s": 75,
+            "muscle": "Pectoraux",
+            "consigne": "Poulies basses, un pas en avant, buste droit. Mains qui montent et se rejoignent devant le haut de la poitrine, coudes fixes en legere flexion, contraction 1 s en haut, retour en 2 s. Erreur frequente : plier les coudes, ce qui transforme l'ecarte en developpe.",
+            "reglages": "",
+            "substituts": [
+              "Ecarte poulie horizontale hauteur poitrine"
+            ]
+          },
+          {
+            "numero": 6,
+            "nom": "Elevation laterale halteres",
+            "series": 3,
+            "reps_min": 12,
+            "reps_max": 15,
+            "rir": [
+              2,
+              1,
+              1
+            ],
+            "repos_s": 75,
+            "muscle": "Deltoide lateral",
+            "consigne": "Reprise apres douleur : commencer tres leger. Bras legerement en avant du corps, coudes souples, monter jusqu'a hauteur d'epaule, pas au-dela, descente en 2 s. Douleur sur le dessus de l'epaule : arreter l'exercice ; si elle revient, il sort du programme. Erreur frequente : elan du buste et epaules qui montent vers les oreilles.",
+            "reglages": "",
+            "substituts": []
+          }
+        ]
+      },
+      {
+        "code": "J6",
+        "rang": 6,
+        "nom": "Cardio",
+        "type": "cardio",
+        "exercices": []
+      }
+    ]
+  }
 }

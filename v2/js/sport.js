@@ -32,7 +32,7 @@ function rendreSport() {
   $('sport-sous').textContent = 'Semaine ' + semaineIso(maintenant) + ' · ' +
     maintenant.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
-  let html = '';
+  let html = choixProgrammeHtml();
   const ouvertes = Object.values(enCours).filter((s) => s && !s.fin);
   if (ouvertes.length) {
     html += '<p class="titre-section">Séances en cours</p><div class="carte">' + ouvertes.map((s) => {
@@ -72,6 +72,7 @@ function rendreSport() {
   poserIcones(corps);
 
   corps.querySelectorAll('[data-jour]').forEach((b) => b.addEventListener('click', () => commencer(b.dataset.jour)));
+  corps.querySelectorAll('[data-programme]').forEach((b) => b.addEventListener('click', () => demanderProgramme(b.dataset.programme)));
   corps.querySelectorAll('[data-reprendre]').forEach((b) => b.addEventListener('click', () => commencer(b.dataset.reprendre)));
   corps.querySelectorAll('[data-abandonner]').forEach((b) => b.addEventListener('click', () => {
     confirmer('Abandonner cette séance ?', 'Les séries saisies seront perdues.', 'Abandonner', () => {
@@ -83,6 +84,35 @@ function rendreSport() {
   if (h) h.addEventListener('click', () => afficher('historique'));
 }
 rendus.sport = rendreSport;
+
+/* ---------- Programme A ou B ---------- */
+
+function choixProgrammeHtml() {
+  const lettres = Object.keys(programmesParLettre).sort();
+  if (lettres.length < 2) return '';
+  const e = etatBloc();
+  return '<div class="carte choix-programme"><div class="segments">' + lettres.map((l) =>
+    '<button class="segment' + (l === e.programme ? ' choisi' : '') + '" data-programme="' + l + '" aria-pressed="' + (l === e.programme) + '">Programme ' + l + '</button>').join('') + '</div>' +
+    '<p class="petit texte-2" id="bloc-etat">' + (e.fini ? 'Bloc terminé : ' + e.total + ' semaines faites' : 'Semaine ' + e.semaine + ' sur ' + e.total) +
+    ' · une semaine compte à partir de ' + SEANCES_SEMAINE_ACTIVE + ' séances de musculation</p></div>';
+}
+
+/* Jamais de changement automatique, ni pendant une séance en cours : ses
+   exercices viennent de l'autre programme. */
+function demanderProgramme(lettre) {
+  if (!programmesParLettre[lettre] || lettre === blocEnCours().programme) return;
+  if (Object.values(lireSeancesEnCours()).some((s) => s && !s.fin)) {
+    toast('Termine ou abandonne la séance en cours avant de changer de programme.', 4000);
+    return;
+  }
+  confirmer('Passer au programme ' + lettre + ' ?', 'Un nouveau bloc de ' + BLOC_SEMAINES + ' semaines commence. Ton historique et tes charges sont gardés.', 'Passer au ' + lettre, () => {
+    demarrerBloc(lettre);
+    appliquerBloc();
+    rendreSport();
+    rendreAccueil();
+    toast('Programme ' + lettre + ' en cours.', 2500, 'succes');
+  });
+}
 
 /* Prochain jour, un seul porte la mise en avant. Règle du 22 décembre 2026 :
    - sans musculation depuis RETARD_JOURS jours, la semaine recommence à son
@@ -129,6 +159,7 @@ function nouvelleSeance(jour) {
     id: 'S' + Date.now(),
     jour: codeCanonique(jour.code),
     nom: jour.nom,
+    programme: blocEnCours().programme,
     type: jour.type,
     debut: new Date().toISOString(),
     fin: null,
@@ -383,6 +414,9 @@ function rendreAccueil() {
   html += '<div class="accueil-phrase"><div class="texte">' + echapper(phraseMotivation(cleDate(maintenant))) + '</div></div>';
   const rappel = rappelDuJour(maintenant);
   if (rappel) html += '<div class="alerte info" style="margin-top:10px;text-align:left" id="accueil-rappel">' + svgIcone('alerte') + '<div><b>' + echapper(rappel.titre) + '</b><br>' + echapper(rappel.texte) + '<br><button class="bouton petit" id="accueil-rappel-vu" style="margin-top:8px">C&#39;est noté</button></div></div>';
+  const bloc = etatBloc();
+  const suite = autreProgramme();
+  if (bloc.fini && suite) html += '<div class="alerte info" style="margin-top:10px;text-align:left" id="accueil-bloc">' + svgIcone('alerte') + '<div><b>Bloc ' + bloc.programme + ' terminé</b><br>' + bloc.faites + ' semaines actives. Change de programme, ou continue si tu progresses encore.<br><button class="bouton petit primaire" id="bloc-changer" style="margin-top:8px">Passer au programme ' + suite + '</button> <button class="bouton petit" id="bloc-prolonger" style="margin-top:8px">Continuer ' + BLOC_PROLONGATION + ' semaines</button></div></div>';
   const depuis = derniere ? joursDepuis(derniere.fin) : null;
   html += '<div class="carte accueil-stats">' +
     '<div><span class="n num">' + cetteSemaine + '</span><span class="l">cette semaine</span></div>' +
@@ -402,6 +436,15 @@ function rendreAccueil() {
   poserIcones(corps);
   corps.querySelectorAll('[data-accueil-jour]').forEach((b) => b.addEventListener('click', () => { afficher('sport'); commencer(b.dataset.accueilJour); }));
   $('accueil-programme').addEventListener('click', () => afficher('sport'));
+  if ($('bloc-changer')) {
+    $('bloc-changer').addEventListener('click', () => demanderProgramme(suite));
+    $('bloc-prolonger').addEventListener('click', () => {
+      const b = blocEnCours();
+      b.prolongation = bloc.faites - BLOC_SEMAINES + BLOC_PROLONGATION;
+      ecrire(CLES.bloc, b);
+      rendreAccueil();
+    });
+  }
   const vu = $('accueil-rappel-vu');
   if (vu) vu.addEventListener('click', () => { marquerRappelVu(rappel.cle); rendreAccueil(); });
 }

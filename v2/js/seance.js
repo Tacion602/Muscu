@@ -33,7 +33,7 @@ function positionDeReprise() {
 
 function ficheExercice() {
   const exo = seance.exercices[indexExo];
-  return ficheDuProgramme(exo.nom) || { nom: exo.nom, series: exo.series.length, reps_min: null, reps_max: null, rir: [], repos_s: exo.repos_s, muscle: exo.muscle, consigne: '' };
+  return ficheDuProgramme(exo.nom, seance.jour) || { nom: exo.nom, series: exo.series.length, reps_min: null, reps_max: null, rir: [], repos_s: exo.repos_s, muscle: exo.muscle, consigne: '' };
 }
 
 /* ---------- Chrono de séance ---------- */
@@ -234,7 +234,7 @@ function choisirRemplacant() {
   const muscle = formeDuNom(exo.muscle);
   const candidats = [];
   (fiche.substituts || []).forEach((n) => candidats.push({ nom: n, raison: 'substitut prévu' }));
-  programme.jours.forEach((j) => (j.exercices || []).forEach((e) => {
+  programme.jours.concat(...Object.values(programmesParLettre)).forEach((j) => (j.exercices || []).forEach((e) => {
     if (memeExercice(e.nom, exo.nom) || candidats.some((c) => memeExercice(c.nom, e.nom))) return;
     if (formeDuNom(e.muscle) === muscle) candidats.push({ nom: e.nom, raison: e.muscle });
   }));
@@ -437,7 +437,7 @@ function poursuivreApresSerie(exo, repos, debutRepos) {
       const suivant = seance.exercices[indexExo];
       bilan.suivant = suivant.nom;
       bilan.reglages = reglagesMachine(suivant.nom);
-      const consigneSuivant = (ficheDuProgramme(suivant.nom) || {}).consigne || '';
+      const consigneSuivant = (ficheDuProgramme(suivant.nom, seance.jour) || {}).consigne || '';
       bilan.consigne = notePersonnelle(seance.jour, suivant.nom, consigneSuivant) || consigneSuivant;
     } else { rendreSeries(); rendreJauge(); }
   } else { rendreSeries(); rendreJauge(); }
@@ -708,11 +708,11 @@ function rendreFin() {
     const premier = seance.exercices[0];
     const derniere = premier ? derniereFois(premier.nom, seance.id) : null;
     const s1 = premier ? seriesDeTravail(premier)[0] : null;
-    const objectifPremier = premier && derniere ? objectifExercice(ficheDuProgramme(premier.nom), referenceProgression(premier.nom, seance)) : null;
+    const objectifPremier = premier && derniere ? objectifExercice(ficheDuProgramme(premier.nom, seance.jour), referenceProgression(premier.nom, seance)) : null;
     if (objectifPremier && objectifPremier.allege) {
       html += '<p class="petit" style="margin-top:10px">Séance de reprise allégée : pas de comparaison avec la dernière fois.</p>';
     } else if (s1 && derniere) {
-      const c = comparerSeries(s1, derniere.series[0], ficheDuProgramme(premier.nom));
+      const c = comparerSeries(s1, derniere.series[0], ficheDuProgramme(premier.nom, seance.jour));
       if (c) html += '<p class="petit" style="margin-top:10px">Première série de ' + echapper(premier.nom) + ' : <span class="puce ' + c.sens + '">' + echapper(c.texte) + '</span>' + (c.indicatif ? ' <span class="texte-2">RIR différent, indicatif</span>' : '') + '</p>';
     }
     html += '</div>';

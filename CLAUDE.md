@@ -443,6 +443,30 @@ codes.
     `notePersonnelle()`), seule modifiable au crayon. Avant, dix
     consignes récentes étaient cachées par d'anciennes notes. L'écran de
     repos montre la note, sinon la consigne.
+- **Programmes A et B, sélecteur et blocs, le 23 décembre 2026** (spec
+  validée : `docs/SPEC_PROGRAMMES_AB.md`, tableaux et raisons là-bas) :
+  - **Push devient Haut pecs** (code J1 inchangé) dans A comme dans B :
+    pectoraux, dos et biceps alternés. Pectoraux 23 séries, dos 15, biceps 9.
+    L'écarté de fin de Haut max est le premier à retirer si les pectoraux
+    reculent. Remplace les ordres de séance décrits plus haut.
+  - **Données** : colonne `Programme` (A ou B) dans l'onglet Programme et le
+    CSV, absente = A. `programme.json` version 3 : `jours` porte A,
+    `variantes.B` porte B ; `programme.jours` devient en mémoire celui du
+    bloc en cours (`appliquerBloc()`), `programmesParLettre` garde les deux.
+    L'import refuse deux exercices voisins de même muscle principal.
+  - **Bloc** (`muscu2.bloc`, `etatBloc()`) : 8 semaines actives, une semaine
+    comptant à partir de deux séances de musculation. Fin de bloc proposée
+    sur l'Accueil, jamais appliquée seule ; changement refusé pendant une
+    séance (`demanderProgramme()`).
+  - **Référence de charge** : le même jour ne compte que dans le bloc en
+    cours (`dansLeBloc()`), sinon la dernière fois tous jours confondus.
+    `ficheDuProgramme(nom, code)` lit d'abord le jour de la séance : la
+    traction, en 8-10 à Haut max et 6-8 à Pull, prenait partout la
+    prescription du premier jour trouvé.
+  - `avertissementEspacement()` ne regarde que les jours d'au moins
+    6 séries de pectoraux, sinon l'écarté de Pull avertissait chaque semaine.
+  - **L'élévation latérale de B dépend de l'épaule** : à retirer de B si le
+    test de reprise fait mal.
 - **Classeur restauré le 9 novembre 2026** : l'import du CSV du 8 au soir
   avait été fait avec « Remplacer la feuille de calcul » au lieu de
   « Remplacer la feuille actuelle » ; tous les onglets sauf Programme
@@ -976,6 +1000,12 @@ habituelle.
 
 Il est en reconversion professionnelle, méthodique, et travaille avec un
 programme écrit : une réponse complaisante ne lui sert à rien.
+
+**Priorités révisées par l'utilisateur le 23 décembre 2026** : hypertrophie
+d'abord ; pectoraux, puis dos, puis biceps ; le reste suit l'ordre ci-dessous.
+Et **jamais le même muscle deux fois d'affilée dans une séance**, pour
+récupérer et s'engager à fond sur l'exercice suivant. Programmes A et B et
+sélecteur : `docs/SPEC_PROGRAMMES_AB.md`, validée le même jour.
 
 **Priorités musculaires, données par l'utilisateur le 26 septembre 2026**,
 de la plus haute à la plus basse : pectoraux ; dos et épaules ; bras ;

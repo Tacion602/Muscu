@@ -316,6 +316,7 @@ def test_la_reference_de_progression_reste_sur_le_meme_jour(page):
     jours = page.evaluate("(n) => programme.jours.filter(j => (j.exercices || []).some(e => e.nom === n)).map(j => j.code)", nom)
     page.evaluate("""([n, a, b]) => { const s = (id, jour, date, charge) => ({ id, jour, type: 'muscu', debut: date + 'T10:00:00', fin: date + 'T11:00:00',
           exercices: [{ nom: n, series: [{ charge, reps: 8, faite: true }] }] });
+        localStorage.setItem('muscu2.bloc', JSON.stringify({ programme: 'A', debut: '2026-10-01T00:00:00' }));
         localStorage.setItem('muscu2.historique', JSON.stringify([s('A', a, '2026-11-01', 50), s('B', b, '2026-11-03', 60)])); }""", [nom, jours[0], jours[1]])
     page.reload()
     page.wait_for_selector("#accueil-programme", state="attached")
@@ -925,3 +926,118 @@ def test_les_schemas_precaches_existent(page):
         assert schema in sw, "schema absent du precache : " + schema
         for pose in ("relaxation", "tension"):
             assert (RACINE / "images-exercices" / "schemas" / (schema + "-" + pose + ".svg")).exists()
+
+
+# ---------- Programmes A et B (23 decembre 2026) ----------
+
+def noms_du_programme(page):
+    return page.evaluate("programme.jours.flatMap(j => (j.exercices || []).map(e => j.code + ' ' + e.nom))")
+
+
+def passer_au(page, lettre):
+    page.locator('[data-programme="' + lettre + '"]').click()
+    page.locator("[data-ok]").click()
+    page.wait_for_selector('[data-programme="' + lettre + '"].choisi')
+
+
+def poser_bloc(page, lettre, semaines, seances_par_semaine):
+    """Bloc commence il y a `semaines` semaines, autant de seances par semaine."""
+    page.evaluate("""([p, n, k]) => {
+        const lundi = new Date(); lundi.setHours(12, 0, 0, 0); lundi.setDate(lundi.getDate() - (lundi.getDay() + 6) % 7);
+        const jour = (d) => { const x = new Date(lundi); x.setDate(x.getDate() + d); return x.toISOString(); };
+        ecrire(CLES.bloc, { programme: p, debut: jour(-7 * n - 1), prolongation: 0 });
+        const l = [];
+        for (let s = 1; s <= n; s++) for (let i = 0; i < k; i++)
+          l.push({ id: 'B' + s + i, jour: 'J5', type: 'muscu', programme: p, debut: jour(-7 * s + i), fin: jour(-7 * s + i), envoye: true, exercices: [] });
+        ecrire(CLES.historique, l); }""", [lettre, semaines, seances_par_semaine])
+
+
+def test_changer_de_programme_change_les_exercices_et_garde_l_historique(page):
+    poser_historique(page, [("J5", 5, "Essai", [(50, 8)])])
+    avant = noms_du_programme(page)
+    passer_au(page, "B")
+    assert noms_du_programme(page) != avant
+    assert page.evaluate("historique().length") == 1
+    page.reload()
+    ouvrir_sport(page)
+    assert page.locator('[data-programme="B"].choisi').count() == 1, "choix perdu au lancement"
+    passer_au(page, "A")
+    assert noms_du_programme(page) == avant
+
+
+def test_annuler_le_changement_garde_le_programme(page):
+    avant = noms_du_programme(page)
+    page.locator('[data-programme="B"]').click()
+    page.locator("[data-annuler]").click()
+    assert noms_du_programme(page) == avant
+
+
+def test_pas_de_changement_pendant_une_seance(page):
+    page.evaluate("""() => { const s = { id: 'EC', jour: 'J5', type: 'muscu', debut: new Date().toISOString(), exercices: [] };
+        const c = lireSeancesEnCours(); c.J5 = s; ecrireSeancesEnCours(c); }""")
+    page.locator('[data-programme="B"]').click()
+    assert page.locator("[data-ok]").count() == 0
+    assert page.evaluate("blocEnCours().programme") == "A"
+
+
+def test_une_charge_faite_en_a_sert_de_reference_en_b_puis_au_retour(page):
+    """Le retour en A ne reprend jamais la charge d'il y a huit semaines."""
+    nom = page.evaluate("""() => { const n = (l) => programmesParLettre[l].flatMap(j => (j.exercices || []).map(e => e.nom));
+        return n('A').find((x, i, t) => t.indexOf(x) !== i && n('B').includes(x)); }""")
+    code = page.evaluate("(n) => programme.jours.find(j => (j.exercices || []).some(e => e.nom === n)).code", nom)
+    autre = page.evaluate("([n, c]) => programme.jours.find(j => j.code !== c && (j.exercices || []).some(e => e.nom === n)).code", [nom, code])
+    ref = "([n, j]) => referenceProgression(n, { id: 'X', jour: j }).series[0].charge"
+    poser_historique(page, [(code, 60, nom, [(50, 8)])])
+    passer_au(page, "B")
+    assert page.evaluate(ref, [nom, code]) == 50
+    poser_historique(page, [(code, 60, nom, [(50, 8)]), (autre, 3, nom, [(65, 8)])])
+    passer_au(page, "A")
+    assert page.evaluate(ref, [nom, code]) == 65
+
+
+def test_une_semaine_a_une_seule_seance_n_avance_pas_le_bloc(page):
+    poser_bloc(page, "A", 3, 1)
+    assert page.evaluate("etatBloc().faites") == 0
+    poser_bloc(page, "A", 3, 2)
+    assert page.evaluate("etatBloc().semaine") == 4
+
+
+def test_la_fin_de_bloc_propose_sans_changer_seule(page):
+    poser_bloc(page, "A", 8, 2)
+    page.locator('.onglet[data-onglet="accueil"]').click()
+    page.evaluate("rendreAccueil()")
+    assert page.evaluate("blocEnCours().programme") == "A"
+    page.locator("#bloc-prolonger").click()
+    assert page.locator("#accueil-bloc").count() == 0
+    assert page.evaluate("etatBloc().total") == 10
+    poser_bloc(page, "A", 8, 2)
+    page.evaluate("rendreAccueil()")
+    page.locator("#bloc-changer").click()
+    page.locator("[data-ok]").click()
+    page.wait_for_selector("#accueil-bloc", state="detached")
+    assert page.evaluate("blocEnCours().programme") == "B"
+
+
+def test_la_seance_garde_la_lettre_de_son_programme(page):
+    passer_au(page, "B")
+    assert page.evaluate("nouvelleSeance(jourDe('J5')).programme") == "B"
+
+
+def test_la_fiche_suit_le_jour_de_la_seance(page):
+    """La traction est prescrite en 8-10 a Haut max, en 6-8 a Pull."""
+    ecarts = page.evaluate("""() => programme.jours.flatMap(j => (j.exercices || [])
+        .filter(e => ficheDuProgramme(e.nom, j.code) !== e).map(e => j.code + ' ' + e.nom))""")
+    assert ecarts == []
+
+
+def test_l_import_refuse_deux_fois_le_meme_muscle_d_affilee():
+    import sys
+    sys.path.insert(0, str(RACINE / "outils"))
+    import importer_programme_v2 as imp
+    lignes = imp.lire_csv((RACINE / "classeur" / "Programme.csv").read_text(encoding="utf-8"))
+    programme = imp.convertir(lignes, "test")
+    assert set(programme["variantes"]) == {"B"}
+    jour = [r for r in lignes if r["programme"] == "B" and r["jour"] == "J5"]
+    jour[1]["muscle"] = jour[0]["muscle"]
+    with pytest.raises(SystemExit, match="deux fois le meme muscle"):
+        imp.convertir(lignes, "test")

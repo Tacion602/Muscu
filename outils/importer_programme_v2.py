@@ -7,6 +7,7 @@ l'en-tete dit ou est chaque information, et l'ordre des colonnes est libre.
 
 Colonnes attendues (casse et accents indifferents) :
 
+    Programme   A ou B (23 decembre 2026) ; absente ou vide, tout est en A
     Jour        code du jour tel qu'il identifie les seances (J1, J3...)
     Rang        position dans la semaine affichee (1 = premier jour)
     Nom         nom du jour (Push, Pull, Jambes, Haut max, Cardio, Gainage)
@@ -24,7 +25,7 @@ Colonnes attendues (casse et accents indifferents) :
     Substituts  exercices de remplacement, separes par « ; », facultatif
 
 Un jour de cardio ou de gainage n'a qu'une ligne, sans exercice. Les colonnes
-Reglages et Substituts peuvent manquer.
+Programme, Reglages et Substituts peuvent manquer.
 
 Usage :
     python outils/importer_programme_v2.py                     # telecharge l'onglet Programme
@@ -57,7 +58,7 @@ CLASSEUR_ID = "1JOiH7LYXLtosQnnyMYLMjrBFK_CDkeKN98sKSwJM7DI"
 GID_PROGRAMME = "1897993877"
 
 COLONNES = [
-    "Jour", "Rang", "Nom", "Type", "Numero", "Exercice", "Series",
+    "Programme", "Jour", "Rang", "Nom", "Type", "Numero", "Exercice", "Series",
     "Reps min", "Reps max", "RIR", "Repos", "Muscle", "Consigne",
     "Reglages", "Substituts",
 ]
@@ -129,7 +130,7 @@ def lire_csv(texte):
     if not lignes:
         raise SystemExit("Onglet vide.")
     entetes = [cle(e) for e in lignes[0]]
-    manquantes = [c for c in COLONNES[:13] if cle(c) not in entetes]
+    manquantes = [c for c in COLONNES[1:14] if cle(c) not in entetes]
     if manquantes:
         raise SystemExit("Colonnes absentes de l'onglet Programme : " + ", ".join(manquantes))
     rangs = []
@@ -144,6 +145,28 @@ def lire_csv(texte):
 
 
 def convertir(rangs, origine):
+    """`jours` porte le programme A, `variantes` les autres lettres : une
+    version de l'application restee en cache continue de lire A."""
+    lettres = {}
+    for r in rangs:
+        lettre = net(r.get("programme", "")).upper() or "A"
+        if lettre not in ("A", "B"):
+            raise SystemExit("Programme invalide : " + repr(lettre) + " (A ou B attendu).")
+        lettres.setdefault(lettre, []).append(r)
+    if "A" not in lettres:
+        raise SystemExit("Le programme A est absent.")
+    programmes = {lettre: jours_du_programme(lignes) for lettre, lignes in lettres.items()}
+    verifier([j for jours in programmes.values() for j in jours])
+    return {
+        "version": 3,
+        "origine": origine,
+        "importe_le": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "jours": programmes.pop("A"),
+        "variantes": programmes,
+    }
+
+
+def jours_du_programme(rangs):
     jours = {}
     for r in rangs:
         code = net(r.get("jour", "")).upper()
@@ -178,14 +201,7 @@ def convertir(rangs, origine):
         jour["exercices"].sort(key=lambda e: e["numero"])
         if jour["type"] == "footing":
             jour["type"] = "cardio"
-    liste = sorted(jours.values(), key=lambda j: (j["rang"], j["code"]))
-    verifier(liste)
-    return {
-        "version": 2,
-        "origine": origine,
-        "importe_le": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "jours": liste,
-    }
+    return sorted(jours.values(), key=lambda j: (j["rang"], j["code"]))
 
 
 def verifier(jours):
@@ -195,6 +211,12 @@ def verifier(jours):
     for j in jours:
         if j["type"] == "muscu" and not j["exercices"]:
             raise SystemExit("Le jour " + j["code"] + " est de type muscu sans exercice.")
+        # Regle de l'utilisateur, 23 decembre 2026 : jamais le meme muscle
+        # deux fois d'affilee dans une seance.
+        for avant, apres in zip(j["exercices"], j["exercices"][1:]):
+            if cle(avant["muscle"]) and cle(avant["muscle"]) == cle(apres["muscle"]):
+                raise SystemExit(j["code"] + " : " + avant["nom"] + " puis " + apres["nom"] +
+                                 ", deux fois le meme muscle d'affilee (" + avant["muscle"] + ").")
         for e in j["exercices"]:
             for champ in ("series", "reps_min", "reps_max", "repos_s"):
                 if e[champ] is None:
@@ -267,9 +289,9 @@ def main(argv):
     if csv_sortie:
         ecrire_csv(rangs, csv_sortie)
         print("CSV ecrit :", csv_sortie)
-    nb = sum(len(j["exercices"]) for j in programme["jours"])
-    print("Programme v2 ecrit :", SORTIE.relative_to(RACINE), "(", len(programme["jours"]),
-          "jours,", nb, "exercices )")
+    print("Programme v2 ecrit :", SORTIE.relative_to(RACINE))
+    for lettre, jours in [("A", programme["jours"])] + sorted(programme["variantes"].items()):
+        print("  ", lettre, ":", len(jours), "jours,", sum(len(j["exercices"]) for j in jours), "exercices")
 
 
 if __name__ == "__main__":
