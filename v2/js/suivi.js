@@ -149,7 +149,7 @@ function rendreExerciceDetail(nom) {
   if (teintes.length > 1) pts.forEach((q) => { const t = teintes.find((x) => x.code === codeCanonique(q.occ.seance.jour)) || {}; q.couleur = t.couleur; q.forme = t.forme; });
   if (pointChoisi == null && pts.length) pointChoisi = pts.length - 1;
   const corps = $('exercice-corps');
-  let html = '<div class="carte"><p class="petit texte-2">' + (enSeriesLongues(fiche) ? 'Charge de la première série de travail. Séries longues : la progression se juge sur la charge dans la fourchette ' + fiche.reps_min + '-' + fiche.reps_max + '.' : '1RM estimé (Epley) de la première série de travail, à RIR constant.') + '</p>' +
+  let html = '<div class="carte"><p class="petit texte-2">' + (enSeriesLongues(fiche) ? 'Charge de la première série de travail. Exercice à séries longues : la progression se juge sur la charge, dans la fourchette du jour.' : '1RM estimé (Epley) de la première série de travail, à RIR constant.') + '</p>' +
     (pts.length >= 2 ? courbeSvg(pts, 'kg', pointChoisi) : '<p class="vide">Deux séances au moins pour tracer une courbe.</p>') +
     (teintes.length > 1 ? '<div class="legende-jours">' + teintes.map((t) => '<span><i class="forme-' + t.forme + '"></i>' + echapper(t.libelle) + '</span>').join('') + '</div>' : '') +
     (pts.some((q) => q.rir != null) ? '<div class="legende-jours">' + COULEURS_RIR.map((c, i) => '<span><i style="background:' + c + '"></i>RIR ' + i + '</span>').join('') + '<span><i style="background:var(--carte);box-shadow:inset 0 0 0 2px var(--accent)"></i>RIR non saisi</span></div>' : '') + '</div>';

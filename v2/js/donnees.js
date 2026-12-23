@@ -355,6 +355,19 @@ function dansLeBloc(s) {
   return !!s.fin && (s.programme || 'A') === bloc.programme && new Date(s.fin) >= new Date(bloc.debut);
 }
 
+/* Toutes les prescriptions d'un exercice, A et B confondus. */
+function prescriptions(nom) {
+  return Object.values(programmesParLettre).flat().flatMap((j) => (j.exercices || []).filter((e) => memeExercice(e.nom, nom)));
+}
+
+/* Prescription sous laquelle une séance a été faite, si c'était dans
+   l'autre programme que celui en cours ; null sinon. */
+function prescriptionAilleurs(nom, s) {
+  if (!s || !s.programme || s.programme === blocEnCours().programme) return null;
+  const jour = (programmesParLettre[s.programme] || []).find((j) => codeCanonique(j.code) === codeCanonique(s.jour));
+  return (jour && (jour.exercices || []).find((e) => memeExercice(e.nom, nom))) || null;
+}
+
 function autreProgramme() {
   return Object.keys(programmesParLettre).find((l) => l !== blocEnCours().programme) || null;
 }

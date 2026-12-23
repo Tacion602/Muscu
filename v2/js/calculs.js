@@ -25,9 +25,14 @@ function pasDeCharge(nomExo) {
 }
 
 /* Un exercice en séries longues (haut de fourchette au-delà de 12) se
-   compare par la règle de fourchette, pas par le 1RM estimé. */
+   compare par la règle de fourchette, pas par le 1RM estimé. Il l'est dès
+   qu'une de ses prescriptions, en A ou en B, l'est : sinon la courbe d'un
+   exercice en 10-12 en A et 12-15 en B changeait de mesure avec le
+   programme. */
 function enSeriesLongues(fiche) {
-  return !!fiche && fiche.reps_max != null && fiche.reps_max > 12;
+  if (!fiche) return false;
+  const toutes = fiche.nom ? prescriptions(fiche.nom) : [];
+  return (toutes.length ? toutes : [fiche]).some((f) => f.reps_max != null && f.reps_max > 12);
 }
 
 /* Indicateur de progression d'une série : e1RM pour les fourchettes
@@ -116,7 +121,11 @@ function objectifExercice(fiche, derniere) {
   const n = Math.max(series.length, fiche.series || 0);
   const debutJuge = strict ? 0 : Math.max(0, series.length - 2);
   const jugees = series.slice(debutJuge);
-  const auMax = fiche.reps_max != null && jugees.every((s) => s.reps != null && s.reps >= fiche.reps_max);
+  // Référence faite dans l'autre programme, à une fourchette plus haute :
+  // c'est ce haut-là qu'il fallait atteindre pour monter.
+  const autre = prescriptionAilleurs(fiche.nom, derniere.seance);
+  const haut = fiche.reps_max != null && autre && autre.reps_max > fiche.reps_max ? autre.reps_max : fiche.reps_max;
+  const auMax = haut != null && jugees.every((s) => s.reps != null && s.reps >= haut);
   const rirOk = jugees.every((s, k) => {
     const i = debutJuge + k;
     const cible = fiche.rir && fiche.rir.length ? fiche.rir[Math.min(i, fiche.rir.length - 1)] : null;
@@ -134,7 +143,7 @@ function objectifExercice(fiche, derniere) {
     return {
       charge: charges[0], charges,
       reps: fiche.reps_min != null ? fiche.reps_min : series[0].reps,
-      raison: 'Dernière fois, ' + deux + ' à ' + fiche.reps_max + ' : +' + formatNombre(pas) + ' kg sur chaque série.',
+      raison: 'Dernière fois, ' + deux + ' à ' + haut + ' : +' + formatNombre(pas) + ' kg sur chaque série.',
       monte: true,
     };
   }
@@ -186,7 +195,11 @@ function objectifDeReprise(fiche, derniere) {
   const i = occ.findIndex((o) => o.quand === derniere.quand);
   if (i > 0 && (new Date(derniere.quand) - new Date(occ[i - 1].quand)) / 86400000 >= PAUSE_LONGUE) {
     const jour = codeCanonique(derniere.seance && derniere.seance.jour);
-    const avant = occ.slice(0, i).reverse().find((o) => codeCanonique(o.seance.jour) === jour) || occ[i - 1];
+    // Le même jour ne vaut que s'il date d'avant cette pause-là, pas d'un
+    // programme quitté depuis des mois.
+    const derniereAvant = occ[i - 1];
+    const memeJour = occ.slice(0, i).reverse().find((o) => codeCanonique(o.seance.jour) === jour);
+    const avant = memeJour && (new Date(derniereAvant.quand) - new Date(memeJour.quand)) / 86400000 < PAUSE_COURTE ? memeJour : derniereAvant;
     if (chargeDeReference(avant) > chargeDeReference(derniere)) {
       if (derniere.series.every((s) => s.reps >= bas)) {
         return resultat(etendre(avant.series, 1), bas || memesReps, "Reprise réussie : retour aux charges d'avant la pause.", { repsPartout: true });

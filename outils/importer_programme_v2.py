@@ -144,7 +144,7 @@ def lire_csv(texte):
     return rangs
 
 
-def convertir(rangs, origine):
+def convertir(rangs, origine, voisins=True):
     """`jours` porte le programme A, `variantes` les autres lettres : une
     version de l'application restee en cache continue de lire A."""
     lettres = {}
@@ -156,7 +156,7 @@ def convertir(rangs, origine):
     if "A" not in lettres:
         raise SystemExit("Le programme A est absent.")
     programmes = {lettre: jours_du_programme(lignes) for lettre, lignes in lettres.items()}
-    verifier([j for jours in programmes.values() for j in jours])
+    verifier(programmes, voisins)
     return {
         "version": 3,
         "origine": origine,
@@ -204,27 +204,30 @@ def jours_du_programme(rangs):
     return sorted(jours.values(), key=lambda j: (j["rang"], j["code"]))
 
 
-def verifier(jours):
+def verifier(programmes, voisins=True):
     """Les controles que la v1 confiait a verifier_import.py et qui gardent
-    leur sens ici : noms proches mais differents, prescriptions incompletes."""
+    leur sens ici : noms proches mais differents (tous programmes confondus),
+    prescriptions incompletes. `voisins` : la regle des muscles voisins, que
+    le programme de la v1 ne suit pas."""
     noms = {}
-    for j in jours:
+    for lettre, j in ((lettre, j) for lettre, jours in programmes.items() for j in jours):
+        ou = "Programme " + lettre + ", " + j["code"]
         if j["type"] == "muscu" and not j["exercices"]:
-            raise SystemExit("Le jour " + j["code"] + " est de type muscu sans exercice.")
+            raise SystemExit(ou + " : jour de type muscu sans exercice.")
         # Regle de l'utilisateur, 23 decembre 2026 : jamais le meme muscle
         # deux fois d'affilee dans une seance.
-        for avant, apres in zip(j["exercices"], j["exercices"][1:]):
+        for avant, apres in zip(j["exercices"], j["exercices"][1:]) if voisins else []:
             if cle(avant["muscle"]) and cle(avant["muscle"]) == cle(apres["muscle"]):
-                raise SystemExit(j["code"] + " : " + avant["nom"] + " puis " + apres["nom"] +
+                raise SystemExit(ou + " : " + avant["nom"] + " puis " + apres["nom"] +
                                  ", deux fois le meme muscle d'affilee (" + avant["muscle"] + ").")
         for e in j["exercices"]:
             for champ in ("series", "reps_min", "reps_max", "repos_s"):
                 if e[champ] is None:
-                    raise SystemExit(j["code"] + " / " + e["nom"] + " : " + champ + " manquant.")
+                    raise SystemExit(ou + " / " + e["nom"] + " : " + champ + " manquant.")
             if e["reps_min"] > e["reps_max"]:
-                raise SystemExit(j["code"] + " / " + e["nom"] + " : reps min > reps max.")
+                raise SystemExit(ou + " / " + e["nom"] + " : reps min > reps max.")
             if len(e["rir"]) not in (0, e["series"]):
-                raise SystemExit(j["code"] + " / " + e["nom"] + " : " + str(len(e["rir"])) +
+                raise SystemExit(ou + " / " + e["nom"] + " : " + str(len(e["rir"])) +
                                  " cibles RIR pour " + str(e["series"]) + " series.")
             forme = cle(e["nom"])
             if forme in noms and noms[forme] != e["nom"]:
@@ -272,7 +275,8 @@ def main(argv):
         i = argv.index("--csv")
         csv_sortie = Path(argv[i + 1])
         del argv[i:i + 2]
-    if "--depuis-v1" in argv:
+    depuis_v1 = "--depuis-v1" in argv
+    if depuis_v1:
         argv.remove("--depuis-v1")
         source = Path(argv[0]) if argv else PROGRAMME_V1
         rangs = rangs_depuis_v1(json.loads(source.read_text(encoding="utf-8")))
@@ -283,7 +287,7 @@ def main(argv):
     else:
         rangs = lire_csv(telecharger())
         origine = "classeur " + CLASSEUR_ID + ", onglet " + str(GID_PROGRAMME)
-    programme = convertir(rangs, origine)
+    programme = convertir(rangs, origine, voisins=not depuis_v1)
     SORTIE.parent.mkdir(parents=True, exist_ok=True)
     SORTIE.write_text(json.dumps(programme, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if csv_sortie:

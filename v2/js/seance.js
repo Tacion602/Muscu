@@ -33,7 +33,13 @@ function positionDeReprise() {
 
 function ficheExercice() {
   const exo = seance.exercices[indexExo];
-  return ficheDuProgramme(exo.nom, seance.jour) || { nom: exo.nom, series: exo.series.length, reps_min: null, reps_max: null, rir: [], repos_s: exo.repos_s, muscle: exo.muscle, consigne: '' };
+  const propre = ficheDuProgramme(exo.nom, seance.jour);
+  if (propre) return propre;
+  // Substitut sans fiche (face pull, saisie libre) : la prescription de
+  // l'exercice remplacé vaut pour lui.
+  const remplacee = exo.remplace && ficheDuProgramme(exo.remplace, seance.jour);
+  if (remplacee) return Object.assign({}, remplacee, { nom: exo.nom, muscle: exo.muscle, consigne: '', reglages: '', substituts: [] });
+  return { nom: exo.nom, series: exo.series.length, reps_min: null, reps_max: null, rir: [], repos_s: exo.repos_s, muscle: exo.muscle, consigne: '' };
 }
 
 /* ---------- Chrono de séance ---------- */

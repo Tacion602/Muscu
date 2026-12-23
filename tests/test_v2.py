@@ -1068,3 +1068,79 @@ def test_l_import_refuse_deux_fois_le_meme_muscle_d_affilee():
     jour[1]["muscle"] = jour[0]["muscle"]
     with pytest.raises(SystemExit, match="deux fois le meme muscle"):
         imp.convertir(lignes, "test")
+
+
+# ---------- Relecture du 23 decembre 2026 ----------
+
+def exercice_a_fourchettes_differentes(page, seuil=0):
+    """Meme exercice, meme jour, fourchette plus haute en B qu'en A ;
+    avec `seuil`, courte en A et longue en B."""
+    return page.evaluate("""(seuil) => { for (const a of programmesParLettre.A) for (const e of a.exercices || []) {
+        const b = programmesParLettre.B.find(j => j.code === a.code); const f = (b.exercices || []).find(x => x.nom === e.nom);
+        if (f && f.reps_max > e.reps_max && (!seuil || (e.reps_max <= seuil && f.reps_max > seuil)))
+          return { code: a.code, nom: e.nom, a: e.reps_max, b: f.reps_max }; } }""", seuil)
+
+
+def test_la_reprise_revient_a_la_derniere_charge_et_non_a_un_vieux_jour(page):
+    poser_historique(page, [("J5", 150, "Essai", [(14, 10)]), ("J1", 40, "Essai", [(16, 10)]), ("J5", 2, "Essai", [(14.5, 10)])])
+    charge = page.evaluate("""() => objectifExercice({ nom: 'Essai', series: 1, reps_min: 8, reps_max: 12, rir: [2] },
+        derniereFois('Essai')).charge""")
+    assert charge == 16
+
+
+def test_le_retour_en_a_ne_monte_pas_sur_une_fourchette_de_b_non_atteinte(page):
+    x = exercice_a_fourchettes_differentes(page)
+    seance = """([x, reps]) => { const q = new Date(Date.now() - 86400000).toISOString();
+        ecrire(CLES.historique, [{ id: 'B1', jour: x.code, programme: 'B', type: 'muscu', debut: q, fin: q, envoye: true,
+          exercices: [{ nom: x.nom, series: [1, 2, 3].map(() => ({ charge: 50, reps, rir: 1, faite: true })) }] }]);
+        return objectifExercice(ficheDuProgramme(x.nom, x.code), referenceProgression(x.nom, { id: 'X', jour: x.code })).monte; }"""
+    assert page.evaluate(seance, [x, x["a"]]) is False
+    assert page.evaluate(seance, [x, x["b"]]) is True
+
+
+def test_la_mesure_d_un_exercice_ne_change_pas_avec_le_programme(page):
+    x = exercice_a_fourchettes_differentes(page, 12)
+    mesure = "(x) => indicateur({ charge: 50, reps: 10, rir: 1 }, ficheDuProgramme(x.nom, x.code))"
+    avant = page.evaluate(mesure, x)
+    passer_au(page, "B")
+    assert page.evaluate(mesure, x) == avant
+
+
+def test_un_substitut_sans_fiche_garde_la_prescription_remplacee(page):
+    f = page.evaluate("""() => { seance = nouvelleSeance(jourDe('J3')); indexExo = 0;
+        const e = seance.exercices[0]; e.remplace = e.nom; e.nom = 'Exercice sans fiche';
+        return [ficheExercice(), ficheDuProgramme(e.remplace, 'J3')]; }""")
+    assert f[0]["nom"] == "Exercice sans fiche"
+    assert [f[0][k] for k in ("reps_min", "reps_max", "rir")] == [f[1][k] for k in ("reps_min", "reps_max", "rir")]
+
+
+def test_une_restauration_ne_rend_pas_automatique_un_bloc_choisi(page):
+    passer_au(page, "B")
+    page.locator('.onglet[data-onglet="reglages"]').click()
+    export = {"muscu2.bloc": {"programme": "A", "debut": "2026-01-01T00:00:00Z", "prolongation": 0, "auto": True}}
+    page.set_input_files("#reglages-fichier", files=[{"name": "e.json", "mimeType": "application/json", "buffer": json.dumps(export).encode()}])
+    page.wait_for_function("document.querySelector('.toast') !== null")
+    bloc = page.evaluate("blocEnCours()")
+    assert bloc["programme"] == "B" and not bloc.get("auto")
+
+
+def importeur():
+    import sys
+    sys.path.insert(0, str(RACINE / "outils"))
+    import importer_programme_v2
+    return importer_programme_v2
+
+
+def test_la_conversion_depuis_la_v1_passe_toujours():
+    imp = importeur()
+    v1 = json.loads((RACINE / "data" / "programme.json").read_text(encoding="utf-8"))
+    assert imp.convertir(imp.rangs_depuis_v1(v1), "test", voisins=False)["jours"]
+
+
+def test_le_refus_de_l_import_nomme_le_programme():
+    imp = importeur()
+    lignes = imp.lire_csv((RACINE / "classeur" / "Programme.csv").read_text(encoding="utf-8"))
+    jour = [r for r in lignes if r["programme"] == "B" and r["jour"] == "J3"]
+    jour[1]["muscle"] = jour[0]["muscle"]
+    with pytest.raises(SystemExit, match="Programme B"):
+        imp.convertir(lignes, "test")

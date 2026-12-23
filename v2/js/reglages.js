@@ -83,6 +83,8 @@ function rendreReglages() {
           // champ, la valeur du téléphone gardée quand elle existe déjà.
           const fusion = Object.assign({}, d[c]);
           Object.keys(actuel).forEach((k) => { if (actuel[k] !== undefined && actuel[k] !== null && actuel[k] !== '') fusion[k] = actuel[k]; });
+          // Un bloc choisi à la main ne redevient pas « automatique ».
+          if (c === CLES.bloc && !actuel.auto) delete fusion.auto;
           ecrire(c, fusion);
         }
       });

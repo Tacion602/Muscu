@@ -467,6 +467,15 @@ codes.
     6 séries de pectoraux, sinon l'écarté de Pull avertissait chaque semaine.
   - **L'élévation latérale de B dépend de l'épaule** : à retirer de B si le
     test de reprise fait mal.
+  - **Relecture du même jour, sept corrections** : la reprise ne reprend
+    « le même jour » que s'il date d'avant la pause en cours (moins de
+    `PAUSE_COURTE` jours avant la dernière séance) ; une référence faite dans
+    l'autre programme à une fourchette plus haute doit avoir atteint ce haut
+    pour faire monter la charge (`prescriptionAilleurs()`) ;
+    `enSeriesLongues()` regarde toutes les prescriptions d'un exercice, la
+    courbe ne change plus de mesure avec le programme ; un substitut sans
+    fiche (face pull, saisie libre) reprend la prescription remplacée ; la
+    règle des muscles voisins ne s'applique pas à `--depuis-v1`.
 - **Classeur restauré le 9 novembre 2026** : l'import du CSV du 8 au soir
   avait été fait avec « Remplacer la feuille de calcul » au lieu de
   « Remplacer la feuille actuelle » ; tous les onglets sauf Programme
