@@ -1,7 +1,7 @@
 {
   "version": 3,
   "origine": "fichier classeur/Programme.csv",
-  "importe_le": "2026-12-23T07:46:11+00:00",
+  "importe_le": "2026-12-23T10:06:13+00:00",
   "jours": [
     {
       "code": "J5",
@@ -411,22 +411,20 @@
         },
         {
           "numero": 2,
-          "nom": "Tirage vertical prise large",
+          "nom": "Elevation laterale halteres",
           "series": 3,
-          "reps_min": 10,
-          "reps_max": 12,
+          "reps_min": 12,
+          "reps_max": 15,
           "rir": [
             2,
             1,
             1
           ],
-          "repos_s": 90,
-          "muscle": "Grand dorsal",
-          "consigne": "Poitrine haute, legere inclinaison du buste vers l'arriere. Amener la barre a la clavicule en tirant les coudes vers le bas, 1 s, remontee en 2 s jusqu'aux bras tendus. Erreur frequente : cambrer excessivement et tirer avec le buste.",
+          "repos_s": 75,
+          "muscle": "Deltoide lateral",
+          "consigne": "Reprise apres douleur : commencer tres leger. Bras legerement en avant du corps, coudes souples, monter jusqu'a hauteur d'epaule, pas au-dela, descente en 2 s. Douleur sur le dessus de l'epaule : arreter l'exercice ; si elle revient, il sort du programme. Erreur frequente : elan du buste et epaules qui montent vers les oreilles.",
           "reglages": "",
-          "substituts": [
-            "Lat pull-in unilateral poulie a genoux"
-          ]
+          "substituts": []
         },
         {
           "numero": 3,
@@ -449,21 +447,21 @@
         },
         {
           "numero": 4,
-          "nom": "Curl pupitre",
+          "nom": "Oiseau inverse machine",
           "series": 3,
-          "reps_min": 8,
-          "reps_max": 10,
+          "reps_min": 12,
+          "reps_max": 15,
           "rir": [
             2,
             1,
             1
           ],
-          "repos_s": 90,
-          "muscle": "Biceps",
-          "consigne": "Bras cales sur le pupitre, descente en 2-3 s jusqu'aux bras presque tendus sans verrouiller, remontee sans elan. Erreur frequente : decoller les bras du support pour finir la serie.",
+          "repos_s": 75,
+          "muscle": "Deltoide posterieur",
+          "consigne": "Poitrine contre le support, bras quasi tendus, prise neutre. Ouvrir les bras jusqu'a la ligne des epaules, 1 s, retour en 2 s. Charge legere. Erreur frequente : serrer les omoplates et tirer avec le dos plutot qu'avec l'arriere des epaules.",
           "reglages": "",
           "substituts": [
-            "Curl marteau"
+            "FACE PULL"
           ]
         },
         {
@@ -978,23 +976,6 @@
             "substituts": [
               "Ecarte poulie horizontale hauteur poitrine"
             ]
-          },
-          {
-            "numero": 6,
-            "nom": "Elevation laterale halteres",
-            "series": 3,
-            "reps_min": 12,
-            "reps_max": 15,
-            "rir": [
-              2,
-              1,
-              1
-            ],
-            "repos_s": 75,
-            "muscle": "Deltoide lateral",
-            "consigne": "Reprise apres douleur : commencer tres leger. Bras legerement en avant du corps, coudes souples, monter jusqu'a hauteur d'epaule, pas au-dela, descente en 2 s. Douleur sur le dessus de l'epaule : arreter l'exercice ; si elle revient, il sort du programme. Erreur frequente : elan du buste et epaules qui montent vers les oreilles.",
-            "reglages": "",
-            "substituts": []
           }
         ]
       },

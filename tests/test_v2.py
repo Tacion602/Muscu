@@ -1144,3 +1144,18 @@ def test_le_refus_de_l_import_nomme_le_programme():
     jour[1]["muscle"] = jour[0]["muscle"]
     with pytest.raises(SystemExit, match="Programme B"):
         imp.convertir(lignes, "test")
+
+
+def test_les_priorites_du_bilan_suivent_le_programme(page):
+    """23 decembre 2026 : A met les epaules avant le dos, B apres le biceps.
+    Le volume prescrit suit cet ordre."""
+    lire = """() => { const v = volumeParMuscle(); const z = (r) => v.filter(x => r.test(x.muscle));
+        const rang = (r) => v.findIndex(x => r.test(x.muscle)); const s = (r) => z(r).reduce((t, x) => t + x.prescrit, 0);
+        const m = { pecs: /pector/, epaules: /delto/, dos: /dorsal/, biceps: /biceps/ };
+        const o = {}; Object.keys(m).forEach(k => { o[k] = [rang(m[k]), s(m[k])]; }); return o; }"""
+    for lettre, ordre in (("A", ["pecs", "epaules", "dos", "biceps"]), ("B", ["pecs", "dos", "biceps", "epaules"])):
+        if lettre == "B":
+            passer_au(page, "B")
+        v = page.evaluate(lire)
+        assert sorted(v, key=lambda k: v[k][0]) == ordre
+        assert sorted(v, key=lambda k: -v[k][1]) == ordre

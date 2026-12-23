@@ -10,8 +10,9 @@ l'application choisit celui en cours. L'historique reste commun.
 
 ## Ce que l'utilisateur a demandé
 
-- Hypertrophie d'abord. Priorités : **pectoraux, puis dos, puis biceps**. Le
-  reste suit l'ordre du 26 septembre 2026 (épaules, triceps, quadriceps,
+- Hypertrophie d'abord. Priorités, révisées le même jour après la mise en
+  ligne : **A pectoraux, épaules, dos, biceps ; B pectoraux, dos, biceps,
+  épaules**. Le reste suit l'ordre du 26 septembre 2026 (triceps, quadriceps,
   fessiers et mollets).
 - **Jamais le même muscle deux fois d'affilée**, pour récupérer et s'engager
   à fond sur l'exercice suivant.
@@ -27,7 +28,7 @@ Push enchaîne trois exercices de pectoraux puis les épaules et les triceps,
 Pull place le curl juste après le rowing, Haut max place le développé épaules
 juste après le développé couché. Le biceps n'y a que 6 séries directes. La
 séance Push devient donc **Haut pecs** (code J1 conservé dans le classeur) :
-pectoraux, dos et biceps alternés.
+pectoraux alternés avec les épaules en A, avec le dos et les biceps en B.
 
 Contrôle fait par script : dans A comme dans B, deux exercices voisins ne
 partagent aucun muscle, même secondaire (triceps d'un développé, biceps
@@ -73,14 +74,14 @@ triceps ni l'avant de l'épaule.
 | 6 | Mollets debout | 4 × 10-15 | 75 s | mollets |
 | 7 | Rear kick | 3 × 10-12 | 90 s | grand fessier |
 
-**J5 Haut pecs** (19 séries, environ 62 min hors échauffement)
+**J5 Haut pecs** (19 séries, environ 61 min hors échauffement)
 
 | N° | Exercice | Séries × répétitions | Repos | Muscle |
 |---|---|---|---|---|
 | 1 | Développé incliné banc | 4 × 6-8 | 150 s | pectoraux |
-| 2 | Tirage vertical | 3 × 10-12 | 90 s | dos |
+| 2 | Élévation latérale haltères | 3 × 12-15 | 75 s | épaule côté |
 | 3 | Dips buste penché | 3 × 8-10 | 120 s | pectoraux |
-| 4 | Curl pupitre | 3 × 8-10 | 90 s | biceps |
+| 4 | Oiseau inversé | 3 × 12-15 | 75 s | épaule arrière |
 | 5 | Écarté poulie basse | 3 × 12-15 | 75 s | pectoraux |
 | 6 | Développé épaules machine | 3 × 8-12 | 90 s | épaule avant |
 
@@ -119,7 +120,7 @@ triceps ni l'avant de l'épaule.
 | 5 | Soulevé de terre roumain | 3 × 8-10 | 120 s | ischios |
 | 6 | Extension jambes | 3 × 12-15 | 90 s | quadriceps |
 
-**J5 Haut pecs** (19 séries, environ 62 min hors échauffement)
+**J5 Haut pecs** (16 séries, environ 53 min hors échauffement)
 
 | N° | Exercice | Séries × répétitions | Repos | Muscle |
 |---|---|---|---|---|
@@ -128,7 +129,6 @@ triceps ni l'avant de l'épaule.
 | 3 | Dips buste penché | 3 × 8-10 | 120 s | pectoraux |
 | 4 | Curl marteau | 3 × 8-10 | 90 s | biceps |
 | 5 | Écarté poulie basse | 3 × 12-15 | 75 s | pectoraux |
-| 6 | Élévation latérale haltères | 3 × 12-15 | 75 s | épaule côté |
 
 Les cardios J2 et J6 et le gainage ne changent pas. Cibles RIR : 2 sur la
 première moitié des séries, 1 ensuite ; développé épaules à 2 partout.
@@ -138,11 +138,11 @@ première moitié des séries, 1 ensuite ; développé épaules à 2 partout.
 | Muscle | Publié | A | B |
 |---|---|---|---|
 | pectoraux | 23 | 23 | 23 |
-| dos | 12 | 15 | 15 |
-| biceps | 6 | 9 | 9 |
+| dos | 12 | 12 | 15 |
+| biceps | 6 | 6 | 9 |
 | épaule avant | 6 | 6 | 0 |
-| épaule côté | 0 | 0 | 6 |
-| épaule arrière | 6 | 3 | 3 |
+| épaule côté | 0 | 3 | 3 |
+| épaule arrière | 6 | 6 | 3 |
 | triceps | 6 | 3 | 3 |
 | quadriceps | 7 | 7 | 10 |
 | ischios | 6 | 6 | 6 |
@@ -164,8 +164,9 @@ Choix assumés :
 
 - Test à la reprise : deux séries très légères d'élévation latérale en fin de
   séance, arrêt à la première gêne (rappel déjà affiché sur l'Accueil).
-- **Sans douleur** : B comme écrit. **Avec douleur** : les élévations
-  latérales sortent de B, sans remplacement, et avis de kiné ou de médecin.
+- **Sans douleur** : commencer par A. **Avec douleur** : commencer par B, sans
+  élévation latérale, et avis de kiné ou de médecin ; A, qui charge le plus
+  l'épaule, attend.
 - Dans A, le développé épaules garde sa règle d'arrêt.
 
 ## Blocs
@@ -175,7 +176,7 @@ Choix assumés :
 - 8 semaines est un choix pratique. Aucune étude trouvée ne fixe la durée
   idéale ; une revue de 2022 juge utile une variation organisée et déconseille
   une rotation excessive (résumé lu, pas l'article).
-- Bloc 1 : A, à la reprise de janvier. Bloc 2 : B.
+- Bloc 1 : A, à la reprise de janvier, si l'épaule est calme ; sinon B.
 - L'application propose le changement, elle ne le fait jamais seule.
 
 ## Fonctionnalités
@@ -192,7 +193,7 @@ Choix assumés :
    Sans cela, le retour en A repartirait de charges vieilles de 8 semaines.
 5. **Retour d'un exercice absent plus de 28 jours** : la règle de reprise
    existante s'applique (90 % une séance, puis retour à la normale).
-6. **Priorités** du bilan mensuel mises à jour : pectoraux, dos, biceps.
+6. **Priorités** du bilan mensuel mises à jour, un ordre par programme.
 
 ## Données
 
@@ -228,4 +229,5 @@ Choix assumés :
 ## Validation
 
 Validé le 2026-12-23, accord donné dans la conversation (« ok go »), avec 23
-séries de pectoraux au lieu de 20.
+séries de pectoraux au lieu de 20. Priorités par programme validées le même
+jour (« je suis ton analyse »).

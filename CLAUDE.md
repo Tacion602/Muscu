@@ -446,7 +446,10 @@ codes.
 - **Programmes A et B, sélecteur et blocs, le 23 décembre 2026** (spec
   validée : `docs/SPEC_PROGRAMMES_AB.md`, tableaux et raisons là-bas) :
   - **Push devient Haut pecs** (code J1 inchangé) dans A comme dans B :
-    pectoraux, dos et biceps alternés. Pectoraux 23 séries, dos 15, biceps 9.
+    pectoraux alternés avec les épaules en A, avec le dos et les biceps en B.
+    Séries A : pectoraux 23, épaules 15, dos 12, biceps 6. Séries B :
+    pectoraux 23, dos 15, biceps 9, épaules 6. Ordre du bilan par programme
+    (`prioritesMuscles()`).
     L'écarté de fin de Haut max est le premier à retirer si les pectoraux
     reculent. Remplace les ordres de séance décrits plus haut.
   - **Données** : colonne `Programme` (A ou B) dans l'onglet Programme et le
@@ -465,8 +468,8 @@ codes.
     prescription du premier jour trouvé.
   - `avertissementEspacement()` ne regarde que les jours d'au moins
     6 séries de pectoraux, sinon l'écarté de Pull avertissait chaque semaine.
-  - **L'élévation latérale de B dépend de l'épaule** : à retirer de B si le
-    test de reprise fait mal.
+  - **L'épaule décide du premier bloc** : A si le test de reprise est
+    indolore ; sinon B, dont l'élévation latérale est alors à retirer.
   - **Relecture du même jour, sept corrections** : la reprise ne reprend
     « le même jour » que s'il date d'avant la pause en cours (moins de
     `PAUSE_COURTE` jours avant la dernière séance) ; une référence faite dans
@@ -1013,7 +1016,8 @@ Il est en reconversion professionnelle, méthodique, et travaille avec un
 programme écrit : une réponse complaisante ne lui sert à rien.
 
 **Priorités révisées par l'utilisateur le 23 décembre 2026** : hypertrophie
-d'abord ; pectoraux, puis dos, puis biceps ; le reste suit l'ordre ci-dessous.
+d'abord ; **programme A : pectoraux, épaules, dos, biceps ; programme B :
+pectoraux, dos, biceps, épaules** ; le reste suit l'ordre ci-dessous.
 Et **jamais le même muscle deux fois d'affilée dans une séance**, pour
 récupérer et s'engager à fond sur l'exercice suivant. Programmes A et B et
 sélecteur : `docs/SPEC_PROGRAMMES_AB.md`, validée le même jour.

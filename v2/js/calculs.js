@@ -299,12 +299,19 @@ const ESPACEMENT_MIN_JOURS = 3;
 /* Un seul exercice d'écarté (Pull) n'est pas une séance de pectoraux : sans
    ce seuil, la semaine normale avertissait à chaque Pull. */
 const ESPACEMENT_SERIES_MIN = 6;
-const PRIORITES_MUSCLES = ['pectoraux', 'grand dorsal', 'biceps', 'deltoide lateral', 'deltoïde latéral', 'deltoide anterieur', 'deltoide posterieur', 'triceps', 'quadriceps', 'grand fessier', 'mollets'];
+/* Un ordre par programme (23 décembre 2026) : A pectoraux, épaules, dos,
+   biceps ; B pectoraux, dos, biceps, épaules. */
+const EPAULES = ['deltoide lateral', 'deltoïde latéral', 'deltoide anterieur', 'deltoide posterieur'];
+const PRIORITES_MUSCLES = {
+  A: ['pectoraux', ...EPAULES, 'grand dorsal', 'biceps', 'triceps', 'quadriceps', 'grand fessier', 'mollets'],
+  B: ['pectoraux', 'grand dorsal', 'biceps', ...EPAULES, 'triceps', 'quadriceps', 'grand fessier', 'mollets'],
+};
+function prioritesMuscles() { return PRIORITES_MUSCLES[blocEnCours().programme] || PRIORITES_MUSCLES.A; }
 
 function avertissementEspacement(code) {
   const jour = jourDe(code);
   if (!jour || jour.type !== 'muscu') return null;
-  const prioritaire = PRIORITES_MUSCLES[0];
+  const prioritaire = prioritesMuscles()[0];
   const charge = (j) => (j.exercices || []).reduce((n, e) => n + (formeDuNom(e.muscle) === prioritaire ? e.series : 0), 0) >= ESPACEMENT_SERIES_MIN;
   if (!charge(jour)) return null;
   for (const autre of programme.jours) {
@@ -338,9 +345,10 @@ function volumeParMuscle() {
     });
   });
   const muscles = new Set([...Object.keys(prescrit), ...Object.keys(realise)]);
+  const priorites = prioritesMuscles();
   return [...muscles].map((m) => ({
     muscle: m, prescrit: prescrit[m] || 0, realise: Math.round(((realise[m] || 0) / 4) * 10) / 10,
-    priorite: PRIORITES_MUSCLES.indexOf(m),
+    priorite: priorites.indexOf(m),
   })).sort((a, b) => (a.priorite === -1 ? 99 : a.priorite) - (b.priorite === -1 ? 99 : b.priorite));
 }
 

@@ -383,7 +383,7 @@ function sortirIntro() {
    date jusqu'à « C'est noté ». */
 const RAPPELS = [
   { cle: 'elevation-laterale-2026-12', des: '2026-12-04', titre: "Retester l'élévation latérale",
-    texte: "Quatre semaines depuis l'arrêt (douleur sur le dessus de l'épaule). Si l'épaule est calme : deux séries très légères en fin de séance, arrêt à la première gêne. Si elle a encore mal, voir un kiné ou un médecin." },
+    texte: "Quatre semaines depuis l'arrêt (douleur sur le dessus de l'épaule). Si l'épaule est calme : deux séries très légères en fin de séance, arrêt à la première gêne. Sans douleur : programme A. Si elle a encore mal : programme B sans élévation latérale, et voir un kiné ou un médecin." },
 ];
 const CLE_RAPPELS_VUS = 'muscu2.rappelsVus';
 function rappelDuJour(maintenant) {
