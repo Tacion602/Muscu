@@ -41,6 +41,14 @@ def adresse():
     serveur.shutdown()
 
 
+def ouvrir_menu(page, bouton):
+    """Le menu est visible avant que ses boutons soient branches : sur un PC
+    charge, le clic se perdait et l'ecran suivant ne venait jamais. Les
+    cartes n'existent qu'une fois `brancher()` passe."""
+    page.wait_for_selector(".carte-jour", state="attached")
+    page.click(bouton)
+
+
 @pytest.fixture
 def page(navigateur, adresse):
     # Un contexte neuf par test : stockage local vide, aucune seance
@@ -53,7 +61,7 @@ def page(navigateur, adresse):
     # Le menu principal (Sport/Suivi, 16 septembre 2026) s'ouvre en premier
     # depuis cette date : les cartes de jour vivent maintenant derriere
     # "Sport", plus directement sur l'ecran de depart.
-    onglet.click("#bouton-menu-sport")
+    ouvrir_menu(onglet, "#bouton-menu-sport")
     onglet.wait_for_selector(".carte-jour")
     # La carte de gainage affiche "Bonus" plutot que son code "G" depuis le
     # 13 septembre 2026 (demande de l'utilisateur, d'abord "Option" puis
@@ -428,7 +436,7 @@ def test_l_historique_j6_fusionne_dans_j2_au_demarrage(page):
     }]
     page.evaluate("h => localStorage.setItem('muscu.historique', JSON.stringify(h))", ancien)
     page.reload()
-    page.click("#bouton-menu-sport")
+    ouvrir_menu(page, "#bouton-menu-sport")
     page.wait_for_selector(".carte-jour")
     historique = page.evaluate("JSON.parse(localStorage.getItem('muscu.historique'))")
     assert historique[0]["jour"] == "J2"
@@ -453,7 +461,7 @@ def test_l_etat_musculaire_regroupe_les_graphies_du_meme_muscle(page):
       localStorage.setItem('muscu.historique', JSON.stringify([seance]));
     }""")
     page.reload()
-    page.click("#bouton-menu-suivi")
+    ouvrir_menu(page, "#bouton-menu-suivi")
     page.click("#bouton-suivi-etat")
     page.wait_for_selector("#mannequin svg")
     # data-zone plutot que le premier polygone venu : le mannequin realiste
@@ -469,7 +477,7 @@ def test_le_mannequin_de_dos_couvre_les_six_zones_de_la_liste(page):
     epaules arriere, triceps, fessiers, ischios, mollets) ont maintenant
     aussi un repere sur un second mannequin, a cote de celui de face."""
     page.evaluate("afficher('menu')")
-    page.click("#bouton-menu-suivi")
+    ouvrir_menu(page, "#bouton-menu-suivi")
     page.click("#bouton-suivi-etat")
     page.wait_for_selector("#mannequin svg")
     # Scope a #mannequin : Mensurations porte la meme paire avant/arriere
@@ -494,7 +502,7 @@ def test_le_mannequin_de_dos_couvre_les_six_zones_de_la_liste(page):
 
 def ouvrir_calendrier(page):
     page.evaluate("afficher('menu')")
-    page.click("#bouton-menu-suivi")
+    ouvrir_menu(page, "#bouton-menu-suivi")
     page.click("#bouton-suivi-calendrier")
     page.wait_for_selector(".calendrier-grille")
 
@@ -571,7 +579,7 @@ def ouvrir_sommeil(page):
     # cartes de jour) : revenir au menu par script plutot que de supposer
     # quel bouton "retour" est visible selon l'ecran de depart.
     page.evaluate("afficher('menu')")
-    page.click("#bouton-menu-suivi")
+    ouvrir_menu(page, "#bouton-menu-suivi")
     page.click("#bouton-suivi-sommeil")
     page.wait_for_selector(".sommeil-frise")
 
@@ -773,7 +781,7 @@ def test_revenir_de_l_ecran_de_fin_sur_un_footing(page):
 
 def ouvrir_mensurations(page):
     page.evaluate("afficher('menu')")
-    page.click("#bouton-menu-suivi")
+    ouvrir_menu(page, "#bouton-menu-suivi")
     page.click("#bouton-suivi-mensurations")
     page.wait_for_selector("#mensurations-champs .mensurations-champ")
 
@@ -875,7 +883,7 @@ def seance_footing(page, jours_avant, duree_min, distance_km, type_cle="ef"):
 
 def ouvrir_evolution_course(page):
     page.evaluate("afficher('menu')")
-    page.click("#bouton-menu-suivi")
+    ouvrir_menu(page, "#bouton-menu-suivi")
     page.click("#bouton-suivi-course")
     page.wait_for_selector("#course-evolution-types .type-course")
 
@@ -940,7 +948,7 @@ def seance_muscu_zone(page, heures_avant, nom_exo, muscle, charge, reps, series=
 
 def ouvrir_tonnage_muscles(page):
     page.evaluate("afficher('menu')")
-    page.click("#bouton-menu-suivi")
+    ouvrir_menu(page, "#bouton-menu-suivi")
     page.click("#bouton-suivi-tonnage")
     page.wait_for_selector("#tonnage-mannequin svg")
 
@@ -1195,7 +1203,7 @@ def test_les_consignes_sont_sauvegardees_a_la_synchronisation(page):
     # Reglages vit sur le menu principal (16 septembre 2026), pas sur Sport,
     # en troisieme carte depuis le 18 septembre 2026 (etait un engrenage).
     page.click("#bouton-sport-retour")
-    page.click("#bouton-menu-reglages")
+    ouvrir_menu(page, "#bouton-menu-reglages")
     page.fill("#reglage-pont", "https://exemple-test.invalid/pont")
     page.click("#bouton-tester-pont")
     page.wait_for_selector("#reglages-message.ok", timeout=8000)
@@ -1229,7 +1237,7 @@ def test_le_sommeil_est_sauvegarde_a_la_synchronisation(page):
                       body='{"ok": true, "classeur": "Test"}')
 
     page.route("https://exemple-test.invalid/pont", intercepter)
-    page.click("#bouton-menu-reglages")
+    ouvrir_menu(page, "#bouton-menu-reglages")
     page.fill("#reglage-pont", "https://exemple-test.invalid/pont")
     page.click("#bouton-tester-pont")
     page.wait_for_selector("#reglages-message.ok", timeout=8000)

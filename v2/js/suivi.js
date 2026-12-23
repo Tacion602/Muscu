@@ -226,8 +226,10 @@ function iconeSeance(s) {
     return { icone: ICONE_CARDIO[t] || 'course', libelle: t ? LIBELLE_CARDIO[t] + (types.length > 1 ? ' +' + (types.length - 1) : '') : 'Cardio' };
   }
   const jour = jourDe(s.jour);
-  // Le nom gardé par la séance : J1 s'appelait Push avant le 23 décembre 2026.
-  const nom = s.nom || (jour ? jour.nom : s.jour);
+  // Le nom gardé par la séance quand il tient dans la case : J1 s'appelait
+  // Push avant le 23 décembre 2026. Un nom long (« Bas du corps », v1) cède
+  // la place à celui du programme.
+  const nom = s.nom && (s.nom.length <= 7 || !jour) ? s.nom : (jour ? jour.nom : s.jour);
   // Nom long : son premier mot, ou le dernier si deux jours partagent le
   // premier (Haut max et Haut pecs).
   const mots = nom.split(/\s+/);

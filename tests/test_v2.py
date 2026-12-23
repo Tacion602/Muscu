@@ -69,7 +69,7 @@ def ouvrir_sport(page):
     if page.locator("#intro").is_visible():
         passer_intro(page)
     page.locator('.onglet[data-onglet="sport"]').click()
-    page.wait_for_selector(".carte-jour")
+    page.wait_for_selector("#ecran-sport .carte-jour")
 
 
 def ouvrir_jour(page, code, forme=None):
@@ -1021,6 +1021,33 @@ def test_la_fin_de_bloc_propose_sans_changer_seule(page):
 def test_la_seance_garde_la_lettre_de_son_programme(page):
     passer_au(page, "B")
     assert page.evaluate("nouvelleSeance(jourDe('J5')).programme") == "B"
+
+
+def test_les_anciennes_seances_gardent_leur_etiquette_au_calendrier(page):
+    """Noms reels de l'historique, releves dans le classeur."""
+    lire = "([jour, nom]) => { const r = iconeSeance({ jour, nom, type: 'muscu' }); return [r.icone, r.libelle]; }"
+    assert page.evaluate(lire, ["J1", "Push"]) == ["push", "Push"]
+    assert page.evaluate(lire, ["J1", "Haut pecs"]) == ["push", "Pecs"]
+    assert page.evaluate(lire, ["J4", "Bas du corps"]) == ["jambes", "Jambes"]
+    assert page.evaluate(lire, ["J5", "Haut max"]) == ["hautmax", "Max"]
+
+
+def test_la_reprise_traverse_les_jours_du_nouveau_bloc(page):
+    """Traction, 48 jours d'arret : allegee une fois, puis retour aux charges
+    d'avant sur l'autre jour et la semaine suivante, sans second allegement
+    ni hausse calculee depuis la seance allegee."""
+    nom = page.evaluate("""() => { const c = {}; programme.jours.forEach(j => (j.exercices || []).forEach(e => { (c[e.nom] = c[e.nom] || []).push(j.code); }));
+        return Object.keys(c).find(n => c[n].join() === 'J5,J3'); }""")
+    objectif = """([n, j]) => { const o = objectifExercice(ficheDuProgramme(n, j), referenceProgression(n, { id: 'X', jour: j }));
+        return [o.charge, !!o.allege, !!o.monte]; }"""
+    ancien = [("J5", 50, nom, [(80, 9)] * 4), ("J3", 48, nom, [(80, 8)] * 4)]
+    page.evaluate("ecrire(CLES.bloc, { programme: 'A', debut: new Date(Date.now() - 10 * 86400000).toISOString() })")
+    poser_historique(page, ancien)
+    assert page.evaluate(objectif, [nom, "J5"]) == [72.5, True, False]
+    poser_historique(page, ancien + [("J5", 2, nom, [(72.5, 9)] * 4)])
+    assert page.evaluate(objectif, [nom, "J3"]) == [80, False, False]
+    poser_historique(page, ancien + [("J5", 7, nom, [(72.5, 9)] * 4), ("J3", 5, nom, [(80, 7)] * 4)])
+    assert page.evaluate(objectif, [nom, "J5"]) == [80, False, False]
 
 
 def test_la_fiche_suit_le_jour_de_la_seance(page):

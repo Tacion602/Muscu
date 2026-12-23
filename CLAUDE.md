@@ -107,7 +107,7 @@ classeur depuis la fiche d'un point de courbe (`lienClasseur()` dans
 lots de 20 via `historique` (`synchroniser()` dans `v2/js/reglages.js`).
 
 **Source du programme : l'onglet `Programme` du nouveau classeur**, lu par
-colonnes nommées (`outils/importer_programme_v2.py`, colonnes Jour, Rang,
+colonnes nommées (`outils/importer_programme_v2.py`, colonnes Programme, Jour, Rang,
 Nom, Type, Numero, Exercice, Series, Reps min, Reps max, RIR, Repos, Muscle,
 Consigne, Reglages, Substituts). Plus de reconnaissance de forme : les
 pièges d'import de la v1 disparaissent. `CLASSEUR_ID` (`1JOiH7LYXLtosQnnyMYLMjrBFK_CDkeKN98sKSwJM7DI`, classeur « Muscu v2 » créé par
@@ -805,7 +805,9 @@ l'espacement des zones** (règle précisée le 8 novembre 2026, après un
 développé épaules placé en 2e position du J1, avant les dips et le
 développé machine : un exercice composé d'un muscle moins prioritaire ne
 passe jamais avant les exercices des pectoraux, qu'il pré-fatiguerait par
-le deltoïde antérieur et les triceps) ; **élévation
+le deltoïde antérieur et les triceps ; assoupli le
+23 décembre 2026 : un tirage ou un curl peut séparer deux exercices de
+pectoraux, il ne fatigue ni l'un ni l'autre) ; **élévation
 latérale uniquement aux haltères, jamais à la poulie**. Dos ramené de 19 à
 13 séries (lat pull-in et curl marteau retirés), ischios remontés en 2e de
 Jambes, bras à 6 séries directes en 8-10. Un exercice neuf, « Developpe
