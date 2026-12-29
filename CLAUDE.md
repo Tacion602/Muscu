@@ -443,6 +443,24 @@ codes.
     `notePersonnelle()`), seule modifiable au crayon. Avant, dix
     consignes récentes étaient cachées par d'anciennes notes. L'écran de
     repos montre la note, sinon la consigne.
+- **Pause : tout s'active au 8e jour, le 29 décembre 2026** (demande de
+  l'utilisateur ; remplace les seuils du 22 décembre ci-dessus) :
+  - **Charges** (`partDeReprise()`) : 8 jours ou plus sans aucune musculation
+    (`JOURS_INTERRUPTION`), 95 % ; 14 jours sans l'exercice, 92 % ; 28 jours,
+    90 % et un cran de RIR en plus (`rirPlus`). Arrondi au cran de 2,5 kg.
+    Le seuil de 8 jours regarde l'interruption générale et non l'exercice :
+    sinon un seul jour de retard dans une semaine normale baisserait tout.
+    Retour aux charges d'avant à la séance suivante, comme avant.
+  - **Prochaine séance** : la semaine recommence à Haut max au même seuil.
+  - **Étape Pause obligatoire** entre la remarque et l'envoi
+    (`pauseAExpliquer()`, `saisirPeriode()`) : dates déjà remplies, motif
+    Malade, Blessure, Travail, Vacances ou Autre, note facultative ; remplit
+    le calendrier d'un coup, sans toucher aux jours déjà notés ni aux jours
+    avec séance. Compte toutes les séances, cardio et gainage compris. Absente
+    si tous les jours sont déjà notés. Motif gardé sur le téléphone seulement.
+  - **Calendrier** : « Noter une période », jusqu'à trois mois à l'avance.
+  - **Courbes** : trait pointillé entre les deux points qui encadrent une
+    pause (`marquerPauses()`), légende sur la fiche de l'exercice.
 - **Programmes A et B, sélecteur et blocs, le 23 décembre 2026** (spec
   validée : `docs/SPEC_PROGRAMMES_AB.md`, tableaux et raisons là-bas) :
   - **Push devient Haut pecs** (code J1 inchangé) dans A comme dans B :

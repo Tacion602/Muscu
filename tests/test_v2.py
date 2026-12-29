@@ -554,9 +554,14 @@ def objectif_reprise(page, seances):
 def test_la_reprise_apres_une_pause_ne_monte_jamais(page):
     """22 decembre 2026 : +5 kg proposes apres 46 jours sans jambes."""
     haut = [(100, 12), (100, 12), (100, 12)]
-    assert objectif_reprise(page, [("J1", 13, "Essai presse", haut)])["monte"] is True
+    # Un jour de retard dans une semaine d'entrainement n'est pas une pause.
+    assert objectif_reprise(page, [("J1", 9, "Essai presse", haut), ("J3", 4, "Autre", haut)])["monte"] is True
+    assert objectif_reprise(page, [("J1", 7, "Essai presse", haut)])["monte"] is True
+    # 29 decembre 2026 : baisse des 8 jours d'interruption, plus marquee ensuite.
+    huit = objectif_reprise(page, [("J1", 8, "Essai presse", haut)])
+    assert huit["charges"] == [95, 95, 95] and huit["allege"] is True and huit["rirPlus"] is False
     court = objectif_reprise(page, [("J1", 14, "Essai presse", haut)])
-    assert court["charges"] == [100, 100, 100] and court["monte"] is False and not court.get("allege")
+    assert court["charges"] == [92.5, 92.5, 92.5] and court["monte"] is False and court["rirPlus"] is False
     long = objectif_reprise(page, [("J1", 28, "Essai presse", haut)])
     assert long["charges"] == [90, 90, 90] and long["allege"] is True
     # Seance suivante : retour aux charges d'avant la pause si elle est tenue.
@@ -592,7 +597,7 @@ def test_la_prochaine_seance_tient_compte_du_retard(page):
     def prochain(*jours):
         poser_historique(page, [(j, n, "Essai", s) for j, n in jours])
         return page.evaluate("prochainJour()")
-    # Pause de neuf jours ou plus : la semaine recommence a Haut max.
+    # Pause de huit jours ou plus : la semaine recommence a Haut max.
     assert prochain(("J5", 19), ("J3", 26), ("J4", 46), ("J1", 13)) == "J5"
     # Reprise en cours : l'ordre normal, meme si le reste est en retard.
     assert prochain(("J5", 1), ("J3", 26), ("J4", 46), ("J1", 13)) == "J2"
@@ -1159,3 +1164,88 @@ def test_les_priorites_du_bilan_suivent_le_programme(page):
         v = page.evaluate(lire)
         assert sorted(v, key=lambda k: v[k][0]) == ordre
         assert sorted(v, key=lambda k: -v[k][1]) == ordre
+
+
+# ---------- Pause expliquee avant l'envoi (29 decembre 2026) ----------
+
+def finir_une_seance_apres(page, jours, avant=None):
+    """Une serie saisie, puis « Enregistrer et envoyer », apres `jours` d'arret."""
+    poser_historique(page, [("J3", jours, "Essai", [(50, 8)])])
+    if avant:
+        page.evaluate(avant)
+    ouvrir_jour(page, "J1")
+    saisir_serie_courante(page, 40, 8)
+    fermer_repos(page)
+    page.evaluate("terminer()")
+    page.wait_for_selector("#ecran-fin.actif")
+    page.locator("#fin-remarque").fill("bonne reprise")
+    page.locator("#fin-enregistrer").click()
+
+
+def test_la_pause_s_explique_obligatoirement_avant_l_envoi(page):
+    finir_une_seance_apres(page, 12)
+    page.wait_for_selector("#periode-motif")
+    assert "11 jours" in page.locator(".feuille h3").inner_text()
+    assert page.locator(".feuille [data-ok]").is_disabled()
+    # La fermer ramene a la fin de seance, rien n'est parti.
+    page.locator(".feuille [data-annuler]").click()
+    page.wait_for_selector("#periode-motif", state="detached")
+    assert page.locator("#ecran-fin.actif").count() == 1 and page.evaluate("historique().length") == 1
+    page.locator("#fin-enregistrer").click()
+    page.locator('[data-motif="travail"]').click()
+    page.locator("#periode-note").fill("chantier")
+    page.locator(".feuille [data-ok]").click()
+    page.wait_for_selector("#ecran-historique.actif")
+    notes = page.evaluate("lireTableau(CLES.indispo)")
+    assert len(notes) == 11 and all(j["etat"] == "travail" and j["note"] == "chantier" for j in notes)
+    assert page.evaluate("historique().find(s => s.id !== 'T0').remarque") == "bonne reprise"
+
+
+def test_pas_d_etape_pause_avant_huit_jours_ni_si_tout_est_note(page):
+    finir_une_seance_apres(page, 7)
+    page.wait_for_selector("#ecran-historique.actif")
+    assert page.evaluate("lireTableau(CLES.indispo).length") == 0
+    page.reload()
+    page.evaluate("Object.assign(DUREES_ENVOI, { minimum: 0, rebond: 0, tenue: 0 })")
+    ouvrir_sport(page)
+    finir_une_seance_apres(page, 12, "poserPeriode(new Date(Date.now() - 12 * 86400000), new Date(), 'vacances', '')")
+    page.wait_for_selector("#ecran-historique.actif")
+
+
+def test_l_etape_pause_garde_les_jours_deja_notes(page):
+    finir_une_seance_apres(page, 12, "poserEtatJour(cleDate(new Date(Date.now() - 5 * 86400000)), 'malade')")
+    page.locator('[data-motif="vacances"]').click()
+    page.locator(".feuille [data-ok]").click()
+    page.wait_for_selector("#ecran-historique.actif")
+    etats = page.evaluate("Object.values(etatsDesJours())")
+    assert etats.count("malade") == 1 and etats.count("vacances") == 10
+
+
+def test_une_periode_se_note_et_s_efface_depuis_le_calendrier(page):
+    page.locator('.onglet[data-onglet="suivi"]').click()
+    page.locator('.tuile[data-ecran="calendrier"]').click()
+    dates = page.evaluate("""() => [3, 9].map(n => { const d = new Date(); d.setDate(d.getDate() + n);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })""")
+    for motif, attendu in (("vacances", 7), ("", 0)):
+        page.locator("#cal-periode").click()
+        page.locator("#periode-du").fill(dates[1])
+        page.locator("#periode-au").fill(dates[0])
+        page.locator('[data-motif="%s"]' % motif).click()
+        assert page.locator(".feuille [data-ok]").is_disabled(), "dates inversees acceptees"
+        page.locator("#periode-du").fill(dates[0])
+        page.locator("#periode-au").fill(dates[1])
+        page.locator(".feuille [data-ok]").click()
+        page.wait_for_selector("#periode-motif", state="detached")
+        assert page.evaluate("lireTableau(CLES.indispo).length") == attendu
+
+
+def test_la_courbe_passe_en_pointille_pendant_une_pause(page):
+    nom = page.evaluate("jourDe('J1').exercices[0].nom")
+    serie = [(50, 8)] * 3
+    poser_historique(page, [("J1", 40, nom, serie), ("J1", 33, nom, serie), ("J1", 10, nom, serie), ("J3", 6, "Autre", serie), ("J1", 1, nom, serie)])
+    page.evaluate("n => afficher('exercice', { parametres: n })", nom)
+    page.wait_for_selector("#ecran-exercice svg.courbe")
+    # 40 a 33 : semaine normale ; 33 a 10 : pause ; 10 a 1 : une autre seance entre les deux.
+    assert page.locator("#ecran-exercice .trace.pause").count() == 1
+    assert page.locator("#ecran-exercice .trace:not(.pause)").count() == 2
+    assert page.locator("#ecran-exercice .trait-pause").count() == 1

@@ -254,7 +254,21 @@ function courbeSvg(points, unite, choisi) {
     const ancre = i === 0 ? 'start' : (i === points.length - 1 ? 'end' : 'middle');
     svg += '<text x="' + sx(xs[i]) + '" y="' + (H - b + 16) + '" text-anchor="' + ancre + '">' + dateJM(p.x) + '</text>';
   });
-  svg += '<polyline class="trace" points="' + points.map((p, i) => sx(xs[i]) + ',' + sy(p.y)).join(' ') + '"/>';
+  // Un tronçon par période d'entraînement, pointillé entre les deux points
+  // qui encadrent une pause (`p.pause`, voir marquerPauses).
+  const xy = points.map((p, i) => sx(xs[i]) + ',' + sy(p.y));
+  let troncon = [xy[0]];
+  const tracer = () => { if (troncon.length > 1) svg += '<polyline class="trace" points="' + troncon.join(' ') + '"/>'; };
+  points.forEach((p, i) => {
+    if (!i) return;
+    if (p.pause) {
+      tracer();
+      svg += '<polyline class="trace pause" points="' + xy[i - 1] + ' ' + xy[i] + '"/>';
+      troncon = [];
+    }
+    troncon.push(xy[i]);
+  });
+  tracer();
   points.forEach((p, i) => {
     const classes = ['point'];
     if (i === points.length - 1) classes.push('dernier');

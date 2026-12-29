@@ -192,7 +192,7 @@ Choix assumés :
    appartient au bloc en cours, sinon la dernière fois tous jours confondus.
    Sans cela, le retour en A repartirait de charges vieilles de 8 semaines.
 5. **Retour d'un exercice absent plus de 28 jours** : la règle de reprise
-   existante s'applique (90 % une séance, puis retour à la normale).
+   existante s'applique (90 % une séance, puis retour à la normale). Depuis le 29 décembre 2026, 92 % dès 14 jours.
 6. **Priorités** du bilan mensuel mises à jour, un ordre par programme.
 
 ## Données

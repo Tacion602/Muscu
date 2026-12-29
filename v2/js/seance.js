@@ -365,10 +365,10 @@ function rendreSeries() {
   }
 }
 
-/* RIR visé d'une série : la cible du programme, un cran de plus lors d'une
-   séance allégée de reprise (trois au plus, dernier bouton). */
+/* RIR visé d'une série : la cible du programme, un cran de plus à la
+   reprise d'un exercice absent 28 jours ou plus (trois au plus, dernier bouton). */
 function rirVise(cible, objectif) {
-  return cible != null && objectif && objectif.allege ? Math.min(3, Number(cible) + 1) : cible;
+  return cible != null && objectif && objectif.rirPlus ? Math.min(3, Number(cible) + 1) : cible;
 }
 
 function champSerie(valeur, suggestion, libelle, role) {
@@ -693,6 +693,7 @@ function courbesDuJour() {
     const y = indicateur(series[0], fiche);
     if (y == null) return '';
     pts.push({ x: new Date().toISOString(), y, rir: rirSaisi(series[0]), occ: { seance, series } });
+    marquerPauses(pts, 'muscu');
     if (pts.length < 2) return '';
     return '<div class="carte courbe-du-jour"><b>' + echapper(e.nom) + '</b>' + courbeSvg(pts, 'kg', pts.length - 1) + '</div>';
   }).filter(Boolean);
@@ -739,7 +740,25 @@ function rendreFin() {
   corps.innerHTML = html;
   poserIcones(corps);
   $('fin-remarque').addEventListener('input', (e) => { seance.remarque = e.target.value; enregistrerSeance(); });
-  $('fin-enregistrer').addEventListener('click', enregistrerEtSynchroniser);
+  // Étape Pause obligatoire après la remarque et avant l'envoi : fermer la
+  // feuille ramène ici, sans rien envoyer (29 décembre 2026).
+  $('fin-enregistrer').addEventListener('click', () => {
+    const pause = pauseAExpliquer(seance);
+    if (pause) saisirPeriode({ pause, suite: enregistrerEtSynchroniser });
+    else enregistrerEtSynchroniser();
+  });
+}
+
+/* Interruption qui précède cette séance : JOURS_INTERRUPTION jours ou plus
+   depuis la dernière séance, cardio et gainage compris. Null si elle est
+   plus courte, ou si tous ses jours sont déjà notés au calendrier. */
+function pauseAExpliquer(s) {
+  const avant = seancesTerminees().find((x) => x.id !== s.id && new Date(x.fin) < new Date(s.debut));
+  if (!avant || joursEntre(avant.fin, s.debut) < JOURS_INTERRUPTION) return null;
+  const debut = new Date(avant.fin); debut.setHours(0, 0, 0, 0); debut.setDate(debut.getDate() + 1);
+  const fin = new Date(s.debut); fin.setHours(0, 0, 0, 0); fin.setDate(fin.getDate() - 1);
+  const etats = etatsDesJours();
+  return joursSansSeance(debut, fin).some((c) => !etats[c]) ? { debut, fin } : null;
 }
 rendus.fin = rendreFin;
 

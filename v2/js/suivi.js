@@ -82,6 +82,16 @@ function pointsExercice(nom, jours) {
     .filter((p) => p.y != null);
 }
 
+/* Marque les points qui suivent une interruption de JOURS_INTERRUPTION jours
+   ou plus : la courbe les relie en pointillé (29 décembre 2026). */
+function marquerPauses(pts, type) {
+  pts.forEach((p, i) => { p.pause = i > 0 && plusLongueInterruption(pts[i - 1].x, p.x, type) >= JOURS_INTERRUPTION; });
+  return pts;
+}
+function legendePause(pts) {
+  return pts.some((p) => p.pause) ? '<div class="legende-jours"><span><i class="trait-pause"></i>Pause de ' + JOURS_INTERRUPTION + ' jours ou plus</span></div>' : '';
+}
+
 function ecartExercice(nom, jours) {
   const pts = pointsExercice(nom, jours);
   if (pts.length < 2) return null;
@@ -116,7 +126,7 @@ function rendreSurcharge() {
   html += '<p class="titre-section">' + echapper(zone ? zone.nom : '') + '</p>';
   if (!exos.length) html += '<div class="carte"><p class="vide">Aucun exercice actif pour cette zone.</p></div>';
   exos.forEach((nom) => {
-    const pts = pointsExercice(nom, fenetreSurcharge);
+    const pts = marquerPauses(pointsExercice(nom, fenetreSurcharge), 'muscu');
     const teintes = teintesParJour(pts, nom);
     if (teintes.length > 1) pts.forEach((q) => { const t = teintes.find((x) => x.code === codeCanonique(q.occ.seance.jour)) || {}; q.forme = t.forme; });
     const fiche = ficheDuProgramme(nom);
@@ -144,13 +154,13 @@ function rendreExerciceDetail(nom) {
   nom = exerciceAffiche;
   const fiche = ficheDuProgramme(nom) || { nom };
   $('exercice-titre').textContent = nom;
-  const pts = pointsExercice(nom, 3650);
+  const pts = marquerPauses(pointsExercice(nom, 3650), 'muscu');
   const teintes = teintesParJour(pts, nom);
   if (teintes.length > 1) pts.forEach((q) => { const t = teintes.find((x) => x.code === codeCanonique(q.occ.seance.jour)) || {}; q.couleur = t.couleur; q.forme = t.forme; });
   if (pointChoisi == null && pts.length) pointChoisi = pts.length - 1;
   const corps = $('exercice-corps');
   let html = '<div class="carte"><p class="petit texte-2">' + (enSeriesLongues(fiche) ? 'Charge de la première série de travail. Exercice à séries longues : la progression se juge sur la charge, dans la fourchette du jour.' : '1RM estimé (Epley) de la première série de travail, à RIR constant.') + '</p>' +
-    (pts.length >= 2 ? courbeSvg(pts, 'kg', pointChoisi) : '<p class="vide">Deux séances au moins pour tracer une courbe.</p>') +
+    (pts.length >= 2 ? courbeSvg(pts, 'kg', pointChoisi) : '<p class="vide">Deux séances au moins pour tracer une courbe.</p>') + legendePause(pts) +
     (teintes.length > 1 ? '<div class="legende-jours">' + teintes.map((t) => '<span><i class="forme-' + t.forme + '"></i>' + echapper(t.libelle) + '</span>').join('') + '</div>' : '') +
     (pts.some((q) => q.rir != null) ? '<div class="legende-jours">' + COULEURS_RIR.map((c, i) => '<span><i style="background:' + c + '"></i>RIR ' + i + '</span>').join('') + '<span><i style="background:var(--carte);box-shadow:inset 0 0 0 2px var(--accent)"></i>RIR non saisi</span></div>' : '') + '</div>';
   const p = pts[pointChoisi];
@@ -239,7 +249,57 @@ function iconeSeance(s) {
 }
 
 let decalageMois = 0;
+const MOIS_A_VENIR = 3;   // des vacances se notent à l'avance
 let afficherNuits = false;
+
+/* Motif et dates d'une absence (29 décembre 2026). Avec `pause`, c'est
+   l'étape obligatoire avant l'envoi d'une première séance de reprise : dates
+   bornées à l'interruption et déjà remplies, jours déjà notés conservés.
+   Sans, depuis le calendrier : dates libres, à venir comprises, et
+   « Normal » pour effacer. */
+function saisirPeriode({ pause, suite }) {
+  const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const lireDate = (v) => { const [a, m, j] = v.split('-').map(Number); return new Date(a, m - 1, j); };
+  const du = iso(pause ? pause.debut : new Date()), au = iso(pause ? pause.fin : new Date());
+  const bornes = pause ? ' min="' + du + '" max="' + au + '"' : '';
+  const motifs = Object.keys(ETATS_JOUR).map((v) => [v, v === 'absent' ? 'Autre' : ETATS_JOUR[v].libelle]).concat(pause ? [] : [['', 'Normal']]);
+  let motif = null;
+  feuille('<h3>' + (pause ? 'Pause de ' + (joursEntre(pause.debut, pause.fin) + 1) + ' jours' : 'Noter une période') + '</h3>' +
+    '<p class="texte-2">' + (pause ? 'Dis pourquoi avant l\'envoi. Le calendrier se remplit tout seul.' : 'Les jours avec une séance ne changent pas.') + '</p>' +
+    '<div class="periode-dates"><label class="champ"><span>Du</span><input type="date" id="periode-du" value="' + du + '"' + bornes + '></label><label class="champ"><span>Au</span><input type="date" id="periode-au" value="' + au + '"' + bornes + '></label></div>' +
+    '<div class="choix-etat" id="periode-motif">' + motifs.map(([v, l]) => '<button type="button" data-motif="' + v + '" aria-pressed="false">' + l + '</button>').join('') + '</div>' +
+    '<label class="champ" style="margin-top:12px"><span>Note (facultatif)</span><input type="text" id="periode-note" maxlength="80"></label>' +
+    '<p class="petit periode-erreur" id="periode-erreur" role="alert"></p>' +
+    '<div class="actions"><button class="bouton" data-annuler>' + (pause ? 'Retour' : 'Annuler') + '</button><button class="bouton primaire" data-ok disabled>' + (pause ? 'Valider et envoyer' : 'Enregistrer') + '</button></div>',
+  (f, fermer) => {
+    const ok = f.querySelector('[data-ok]');
+    const lue = (id) => f.querySelector(id).value;
+    const verifier = () => {
+      const a = lue('#periode-du'), b = lue('#periode-au');
+      let erreur = '';
+      if (!a || !b) erreur = 'Il manque une date.';
+      else if (a > b) erreur = 'La fin est avant le début.';
+      else if (pause && (a < du || b > au)) erreur = 'Dates hors de la pause.';
+      else if (joursEntre(lireDate(a), lireDate(b)) > 366) erreur = 'Un an au plus.';
+      f.querySelector('#periode-erreur').textContent = erreur;
+      ok.disabled = !!erreur || motif === null;
+    };
+    f.querySelectorAll('[data-motif]').forEach((b) => b.addEventListener('click', () => {
+      motif = b.dataset.motif;
+      f.querySelectorAll('[data-motif]').forEach((x) => { x.classList.toggle('choisi', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      verifier();
+    }));
+    ['#periode-du', '#periode-au'].forEach((id) => f.querySelector(id).addEventListener('input', verifier));
+    f.querySelector('[data-annuler]').addEventListener('click', fermer);
+    ok.addEventListener('click', () => {
+      ok.disabled = true;
+      const n = poserPeriode(lireDate(lue('#periode-du')), lireDate(lue('#periode-au')), motif, lue('#periode-note').trim(), !!pause);
+      fermer();
+      if (!pause) toast(n + ' jour' + (n > 1 ? 's' : '') + (motif ? ' noté' : ' remis à la normale') + (motif && n > 1 ? 's' : '') + '.', 1800, 'succes');
+      suite();
+    });
+  });
+}
 
 function rendreCalendrier(param) {
   if (param === undefined && ecranActif() !== 'calendrier') decalageMois = 0;
@@ -263,16 +323,18 @@ function rendreCalendrier(param) {
     // Tout jour passé ou présent s'ouvre, pour le dire malade ou absent.
     const futur = new Date(annee, mois, j) > maintenant;
     const etat = etats[cle];
-    cases += '<' + (!futur ? 'button type="button" data-jour-cal="' + cle + '"' : 'span') + ' class="calendrier-case ' + type + (etat ? ' indispo ' + etat : '') + (decalageMois === 0 && j === maintenant.getDate() ? ' aujourdhui' : '') + (afficherNuits && nuits[cle] ? ' a-sommeil' : '') + '">' +
+    cases += '<' + (!futur ? 'button type="button" data-jour-cal="' + cle + '"' : 'span') + ' class="calendrier-case ' + type + (etat ? ' indispo ' + ETATS_JOUR[etat].classe : '') + (decalageMois === 0 && j === maintenant.getDate() ? ' aujourdhui' : '') + (afficherNuits && nuits[cle] ? ' a-sommeil' : '') + '">' +
       '<span class="num">' + j + '</span>' + (etat ? '<span class="mal" title="' + ETATS_JOUR[etat].libelle + '">' + svgIcone(ETATS_JOUR[etat].icone) + (liste.length ? '' : '<small>' + ETATS_JOUR[etat].libelle + '</small>') + '</span>' : '') + (liste.length ? '<span class="ico' + (liste.length > 1 ? ' deux' : '') + '">' + liste.slice(0, 2).map((s) => { const ic = iconeSeance(s); return '<span class="' + s.type + '" title="' + echapper(ic.libelle) + '">' + svgIcone(ic.icone) + (liste.length === 1 ? '<small>' + echapper(ic.libelle) + '</small>' : '') + '</span>'; }).join('') + '</span>' : '') +
       (afficherNuits && nuits[cle] ? '<span class="nuit">' + svgIcone('lune') + '</span>' : '') +
       (liste.length > 2 ? '<span class="multi">×' + liste.length + '</span>' : '') + (!futur ? '</button>' : '</span>');
   }
-  corps.innerHTML = '<div class="carte"><div class="mois-nav"><button class="icone" id="cal-prec" aria-label="Mois précédent">' + svgIcone('retour') + '</button><b>' + premier.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) + '</b><button class="icone" id="cal-suiv" aria-label="Mois suivant"' + (decalageMois === 0 ? ' disabled style="opacity:.3"' : '') + '>' + svgIcone('chevron') + '</button></div>' +
+  corps.innerHTML = '<div class="carte"><div class="mois-nav"><button class="icone" id="cal-prec" aria-label="Mois précédent">' + svgIcone('retour') + '</button><b>' + premier.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) + '</b><button class="icone" id="cal-suiv" aria-label="Mois suivant"' + (decalageMois >= MOIS_A_VENIR ? ' disabled style="opacity:.3"' : '') + '>' + svgIcone('chevron') + '</button></div>' +
     '<div class="calendrier-entetes">' + ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d) => '<span>' + d + '</span>').join('') + '</div><div class="calendrier-grille">' + cases + '</div>' +
-    '<label class="bascule" style="margin-top:10px"><span>Afficher les nuits renseignées</span><input type="checkbox" id="cal-nuits"' + (afficherNuits ? ' checked' : '') + '></label></div>';
+    '<label class="bascule" style="margin-top:10px"><span>Afficher les nuits renseignées</span><input type="checkbox" id="cal-nuits"' + (afficherNuits ? ' checked' : '') + '></label></div>' +
+    '<button class="bouton large" id="cal-periode" style="margin-top:10px">Noter une période</button>';
+  $('cal-periode').addEventListener('click', () => saisirPeriode({ suite: () => rendreCalendrier(null) }));
   $('cal-prec').addEventListener('click', () => { decalageMois--; rendreCalendrier(null); });
-  $('cal-suiv').addEventListener('click', () => { if (decalageMois < 0) { decalageMois++; rendreCalendrier(null); } });
+  $('cal-suiv').addEventListener('click', () => { if (decalageMois < MOIS_A_VENIR) { decalageMois++; rendreCalendrier(null); } });
   $('cal-nuits').addEventListener('change', (e) => { afficherNuits = e.target.checked; rendreCalendrier(null); });
   // Un appui sur un jour ouvre le détail de ses séances (demande du
   // 4 novembre 2026 : « le détail de la séance sur le dessin »).
@@ -281,7 +343,8 @@ function rendreCalendrier(param) {
     const liste = parJour[cle] || [];
     const etat = etats[cle] || '';
     feuille('<h3>' + echapper(cle) + '</h3>' +
-      '<div class="choix-etat" id="cal-etat">' + [['', 'Normal'], ['malade', 'Malade'], ['absent', 'Absent']].map(([v, l]) => '<button type="button" data-etat="' + v + '"' + (v === etat ? ' class="choisi"' : '') + '>' + l + '</button>').join('') + '</div>' +
+      '<div class="choix-etat" id="cal-etat">' + [['', 'Normal']].concat(Object.keys(ETATS_JOUR).map((v) => [v, ETATS_JOUR[v].libelle])).map(([v, l]) => '<button type="button" data-etat="' + v + '"' + (v === etat ? ' class="choisi"' : '') + '>' + l + '</button>').join('') + '</div>' +
+      (noteDuJour(cle) ? '<p class="petit" style="margin-top:8px">' + echapper(noteDuJour(cle)) + '</p>' : '') +
       (liste.length ? '' : '<p class="petit texte-2" style="margin-top:8px">Aucune séance ce jour.</p>') + liste.map((s) => {
       const jour = jourDe(s.jour);
       return '<div class="carte" style="margin-top:10px"><div class="resume-exo" style="border-top:0"><b>' + echapper((libelleJour(jour) || '') + ' ' + (s.nom || s.jour)) + (s.deload ? ' <span class="puce attention">deload</span>' : '') + '</b><span class="petit texte-2">' + (s.duree_min ? s.duree_min + ' min' : '') + '</span></div>' + detailSeance(s) +
@@ -411,8 +474,9 @@ function rendreCardioEvolution() {
     const c = premierPassage((s.cardio || {})[typeEvolution]);
     if (c && c.duree_min && c.distance_km) pts.push({ x: s.fin, y: Math.round((c.distance_km / (c.duree_min / 60)) * 10) / 10, c });
   });
+  marquerPauses(pts);
   corps.innerHTML = '<div class="segments" style="margin-bottom:10px">' + types.map((t) => '<button class="segment' + (t.cle === typeEvolution ? ' choisi' : '') + '" data-t="' + t.cle + '">' + echapper(t.nom) + '</button>').join('') + '</div>' +
-    '<div class="carte"><p class="petit texte-2">Vitesse du premier passage, en km/h : plus haut, plus rapide.</p>' + (pts.length >= 2 ? courbeSvg(pts, 'km/h', pts.length - 1) : '<p class="vide">Deux sorties au moins pour tracer une courbe.</p>') + '</div>' +
+    '<div class="carte"><p class="petit texte-2">Vitesse du premier passage, en km/h : plus haut, plus rapide.</p>' + (pts.length >= 2 ? courbeSvg(pts, 'km/h', pts.length - 1) : '<p class="vide">Deux sorties au moins pour tracer une courbe.</p>') + legendePause(pts) + '</div>' +
     '<div class="carte" style="margin-top:10px">' + [...pts].reverse().map((p) => { const a = p.c.duree_min / p.c.distance_km; return '<div class="resume-exo"><b class="num">' + dateCourte(p.x) + ' · ' + p.c.distance_km + ' km en ' + p.c.duree_min + ' min</b><span>' + Math.floor(a) + ':' + String(Math.round((a % 1) * 60)).padStart(2, '0') + ' / km · ' + p.y + ' km/h</span></div>'; }).join('') + '</div>';
   corps.querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click', () => { typeEvolution = b.dataset.t; rendreCardioEvolution(); }));
 }

@@ -449,6 +449,7 @@ svg.courbe text { font-family: var(--police); font-size: 11px; fill: var(--texte
 svg.courbe .axe { stroke: var(--trait); stroke-width: 1; }
 svg.courbe .grille { stroke: var(--trait); stroke-width: 1; stroke-dasharray: 2 4; }
 svg.courbe .trace { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+svg.courbe .trace.pause { stroke-dasharray: 2 6; stroke-linecap: round; opacity: .7; }
 svg.courbe .point { fill: var(--carte); stroke: var(--teinte-point, var(--accent)); stroke-width: 2.5; }
 svg.courbe .point.dernier { fill: var(--teinte-point, var(--accent)); }
 svg.courbe .point.choisi { fill: var(--teinte-point, var(--accent)); stroke: var(--carte); stroke-width: 3; filter: drop-shadow(0 1px 2px rgba(37, 99, 235, .5)); }
@@ -461,6 +462,7 @@ svg.courbe .point.choisi[style] { stroke-width: 3; }
 .legende-jours i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 /* Formes des jours dans la légende (19 novembre 2026). */
 .legende-jours i.forme-rond, .legende-jours i.forme-carre, .legende-jours i.forme-losange { background: var(--texte-2); }
+.legende-jours i.trait-pause { width: 22px; height: 0; border-radius: 0; border-top: 2.5px dotted var(--accent); }
 .legende-jours i.forme-carre { border-radius: 1px; }
 .legende-jours i.forme-losange { border-radius: 1px; transform: rotate(45deg) scale(.85); }
 svg.courbe rect.point, svg.courbe polygon.point { stroke-width: 2; }
@@ -507,6 +509,9 @@ button.calendrier-case:active { transform: scale(.95); }
 .choix-etat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
 .choix-etat button { min-height: 44px; border-radius: var(--rayon-petit); background: var(--fond-2); font: inherit; font-weight: 500; color: var(--texte); }
 .choix-etat button.choisi { background: var(--accent); color: #fff; }
+.periode-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+.periode-dates input { min-width: 0; }
+.periode-erreur { color: var(--baisse); min-height: 18px; margin-top: 6px; }
 .calendrier-case.zone-fatigue { background: var(--baisse-fond); }
 .calendrier-case.zone-recup { background: var(--attention-fond); }
 .calendrier-case.zone-prete { background: var(--hausse-fond); }

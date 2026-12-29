@@ -160,17 +160,48 @@ function objectifExercice(fiche, derniere) {
 
 /* Reprise après une pause (22 décembre 2026 : l'appli proposait de monter
    la presse à 235 kg après 46 jours sans jambes). Règle pratique, pas un
-   résultat d'étude ; la pause se compte exercice par exercice :
-   - PAUSE_COURTE jours depuis la séance de référence : mêmes charges,
-     retrouver les mêmes répétitions, aucune montée ;
-   - PAUSE_LONGUE jours depuis la dernière fois, tous jours confondus :
-     90 % des charges et une répétition en réserve de plus (`allege`) ;
+   résultat d'étude. Révisée le 29 décembre 2026 (l'utilisateur : tout
+   activer au 8e jour d'interruption, et baisser aussi avant 28 jours) :
+   - interruption de 8 jours ou plus de toute musculation depuis la dernière
+     fois : 95 % des charges. Un exercice fait avec un jour de retard dans une
+     semaine normale n'est pas une interruption ;
+   - PAUSE_COURTE jours sans l'exercice : 92 % ;
+   - PAUSE_LONGUE jours sans l'exercice : 90 %, et une répétition en réserve
+     de plus (`rirPlus`) ;
+   - référence antérieure à la pause, mais exercice refait depuis un autre
+     jour : mêmes charges, aucune montée ;
    - séance suivante : si la séance allégée a tenu le bas de la fourchette
      partout, retour aux charges d'avant la pause ; sinon on la refait.
    Renvoie null quand la double progression normale s'applique. */
 const PAUSE_COURTE = 14;
 const PAUSE_LONGUE = 28;
-const PART_REPRISE = 0.9;
+const JOURS_INTERRUPTION = 8;
+
+/* Écart en jours de calendrier : le 8e jour d'arrêt commence à minuit. */
+function joursEntre(a, b) {
+  const jour = (x) => { const d = new Date(x); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); };
+  return Math.round((jour(b) - jour(a)) / 86400000);
+}
+
+/* Plus long intervalle sans séance entre deux dates, celles-ci comprises.
+   `type` restreint aux séances de ce type ('muscu'). */
+function plusLongueInterruption(debut, fin, type) {
+  const a = new Date(debut).getTime(), b = new Date(fin).getTime();
+  const dates = seancesTerminees().filter((s) => !type || s.type === type)
+    .map((s) => new Date(s.fin).getTime()).filter((t) => t > a && t < b).sort((x, y) => x - y);
+  let max = 0, avant = a;
+  dates.concat(b).forEach((t) => { max = Math.max(max, joursEntre(avant, t)); avant = t; });
+  return max;
+}
+
+/* Part des charges à reprendre entre deux passages d'un exercice, null sans
+   vraie coupure. */
+function partDeReprise(debut, fin) {
+  const jours = Math.floor((new Date(fin) - new Date(debut)) / 86400000);
+  if (jours >= PAUSE_LONGUE) return 0.9;
+  if (jours >= PAUSE_COURTE) return 0.92;
+  return plusLongueInterruption(debut, fin, 'muscu') >= JOURS_INTERRUPTION ? 0.95 : null;
+}
 function objectifDeReprise(fiche, derniere) {
   if (!derniere.quand) return null;
   const n = Math.max(derniere.series.length, fiche.series || 0);
@@ -185,15 +216,21 @@ function objectifDeReprise(fiche, derniere) {
   const memesReps = Math.max(bas, Math.min(haut, derniere.series[0].reps));
 
   const occ = occurrences(fiche.nom);
-  const depuis = joursDepuis((occ.length ? occ[occ.length - 1] : derniere).quand);
-  if (depuis >= PAUSE_LONGUE) {
-    return resultat(etendre(derniere.series, PART_REPRISE), memesReps,
-      'Reprise après ' + depuis + ' jours : 10 % de moins, une répétition en réserve de plus.', { allege: true, pause: depuis });
+  const maintenant = new Date().toISOString();
+  const derniereFaite = (occ.length ? occ[occ.length - 1] : derniere).quand;
+  const part = partDeReprise(derniereFaite, maintenant);
+  if (part) {
+    const depuis = joursEntre(derniereFaite, maintenant);
+    const rirPlus = depuis >= PAUSE_LONGUE;
+    const baisse = Math.round((1 - part) * 100);
+    return resultat(etendre(derniere.series, part), memesReps,
+      'Reprise après ' + depuis + ' jours : environ ' + baisse + ' % de moins' + (rirPlus ? ', une répétition en réserve de plus.' : '.'),
+      { allege: true, rirPlus, baisse, pause: depuis });
   }
 
   // La référence était-elle la séance allégée d'une reprise ?
   const i = occ.findIndex((o) => o.quand === derniere.quand);
-  if (i > 0 && (new Date(derniere.quand) - new Date(occ[i - 1].quand)) / 86400000 >= PAUSE_LONGUE) {
+  if (i > 0 && partDeReprise(occ[i - 1].quand, derniere.quand)) {
     const jour = codeCanonique(derniere.seance && derniere.seance.jour);
     // Le même jour ne vaut que s'il date d'avant cette pause-là, pas d'un
     // programme quitté depuis des mois.
@@ -209,7 +246,7 @@ function objectifDeReprise(fiche, derniere) {
   }
 
   const age = joursDepuis(derniere.quand);
-  if (age >= PAUSE_COURTE) {
+  if (age >= PAUSE_COURTE || plusLongueInterruption(derniere.quand, maintenant, 'muscu') >= JOURS_INTERRUPTION) {
     return resultat(etendre(derniere.series, 1), memesReps, 'Il y a ' + age + ' jours : mêmes charges, retrouver ' + memesReps + ' répétitions avant de monter.', { pause: age });
   }
   return null;

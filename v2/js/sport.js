@@ -115,7 +115,7 @@ function demanderProgramme(lettre) {
 }
 
 /* Prochain jour, un seul porte la mise en avant. Règle du 22 décembre 2026 :
-   - sans musculation depuis RETARD_JOURS jours, la semaine recommence à son
+   - sans musculation depuis JOURS_INTERRUPTION jours, la semaine recommence à son
      premier jour (Haut max : pectoraux, priorité 1, et l'espacement des
      séances est construit à partir de lui) ;
    - un jour de musculation sauté dans la semaine en cours (placé avant le
@@ -132,7 +132,7 @@ function choixProchain() {
   if (!derniere) return { code: cycle[0].code, raison: '' };
   const muscu = cycle.filter((j) => j.type === 'muscu');
   const derniereMuscu = seancesTerminees().find((s) => muscu.some((j) => j.code === s.jour));
-  if (muscu.length && derniereMuscu && joursDepuis(derniereMuscu.fin) >= RETARD_JOURS) {
+  if (muscu.length && derniereMuscu && joursEntre(derniereMuscu.fin, new Date()) >= JOURS_INTERRUPTION) {
     return { code: muscu[0].code, raison: 'Reprise : la semaine recommence ici' };
   }
   const i = cycle.findIndex((j) => j.code === derniere.jour || codeCanonique(j.code) === codeCanonique(derniere.jour));
@@ -213,8 +213,10 @@ function rendreDemarrage(jour) {
   const avert = [];
   const espacement = avertissementEspacement(jour.code);
   if (espacement) avert.push('<div class="alerte attention">' + svgIcone('alerte') + '<div>' + echapper(espacement.texte) + '</div></div>');
-  const alleges = (jour.exercices || []).filter((e) => { const o = objectifExercice(e, referenceProgression(e.nom, seance)); return o && o.allege; });
-  if (alleges.length) avert.push('<div class="alerte info" id="demarrage-reprise">' + svgIcone('alerte') + '<div><b>Reprise</b> : ' + (alleges.length === (jour.exercices || []).length ? 'tous les exercices sont proposés' : alleges.length + ' exercice' + (alleges.length > 1 ? 's sont proposés' : ' est proposé')) + ' à 90 % des dernières charges, une répétition en réserve de plus. Retour aux charges normales à la séance suivante.</div></div>');
+  const alleges = (jour.exercices || []).map((e) => objectifExercice(e, referenceProgression(e.nom, seance))).filter((o) => o && o.allege);
+  const baisses = alleges.map((o) => o.baisse);
+  const baisse = Math.min(...baisses) === Math.max(...baisses) ? baisses[0] + ' %' : Math.min(...baisses) + ' à ' + Math.max(...baisses) + ' %';
+  if (alleges.length) avert.push('<div class="alerte info" id="demarrage-reprise">' + svgIcone('alerte') + '<div><b>Reprise</b> : ' + (alleges.length === (jour.exercices || []).length ? 'tous les exercices sont proposés' : alleges.length + ' exercice' + (alleges.length > 1 ? 's sont proposés' : ' est proposé')) + ' avec environ ' + baisse + ' de charge en moins' + (alleges.some((o) => o.rirPlus) ? ', et une répétition en réserve de plus après 28 jours sans l\'exercice' : '') + '. Retour aux charges normales à la séance suivante.</div></div>');
   (jour.exercices || []).forEach((e) => {
     const r = reculDouble(e.nom, e);
     if (r) avert.push('<div class="alerte baisse">' + svgIcone('alerte') + '<div><b>' + echapper(e.nom) + '</b> : première série en recul les ' + dateJM(r.dates[0]) + ' et ' + dateJM(r.dates[1]) + '. Vérifie le repos, la technique, le sommeil ; sinon allège la séance qui précède.</div></div>');

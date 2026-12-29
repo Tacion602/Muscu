@@ -135,8 +135,16 @@ function restaurerSeancesDEssai() {
    pouvoir dire les jours malade », puis « aussi noter absent »). Une
    entrée { cle: 'jj/mm/aaaa', etat: 'malade' | 'absent' } par jour, sur
    le téléphone seulement (export et restauration compris), pas envoyée au
-   classeur. */
-const ETATS_JOUR = { malade: { libelle: 'Malade', icone: 'malade' }, absent: { libelle: 'Absent', icone: 'absent' } };
+   classeur. Motifs blessure, travail et vacances, et note courte (`note`),
+   ajoutés le 29 décembre 2026 avec l'étape Pause ; `classe` donne le fond de
+   la case. */
+const ETATS_JOUR = {
+  malade: { libelle: 'Malade', icone: 'malade', classe: 'malade' },
+  blessure: { libelle: 'Blessure', icone: 'malade', classe: 'malade' },
+  travail: { libelle: 'Travail', icone: 'absent', classe: 'absent' },
+  vacances: { libelle: 'Vacances', icone: 'absent', classe: 'absent' },
+  absent: { libelle: 'Absent', icone: 'absent', classe: 'absent' },
+};
 function etatsDesJours() {
   const etats = {};
   lireTableau(CLES.indispo).forEach((j) => { if (j && j.cle) etats[j.cle] = ETATS_JOUR[j.etat] ? j.etat : 'malade'; });
@@ -145,6 +153,28 @@ function etatsDesJours() {
 function poserEtatJour(cle, etat) {
   const reste = lireTableau(CLES.indispo).filter((j) => j.cle !== cle);
   ecrire(CLES.indispo, ETATS_JOUR[etat] ? reste.concat([{ cle, etat }]) : reste);
+}
+function noteDuJour(cle) {
+  const j = lireTableau(CLES.indispo).find((x) => x && x.cle === cle);
+  return (j && j.note) || '';
+}
+/* Jours de `debut` à `fin` compris (Date), sans ceux qui portent une séance. */
+function joursSansSeance(debut, fin) {
+  const faits = new Set(seancesTerminees().map((s) => cleDate(new Date(s.fin))));
+  const cles = [];
+  const d = new Date(debut.getFullYear(), debut.getMonth(), debut.getDate());
+  for (; d <= fin; d.setDate(d.getDate() + 1)) if (!faits.has(cleDate(d))) cles.push(cleDate(d));
+  return cles;
+}
+/* Pose un motif sur plusieurs jours d'un coup ; `garder` laisse les jours
+   déjà notés tels quels. Un état vide remet les jours à la normale. */
+function poserPeriode(debut, fin, etat, note, garder) {
+  const deja = etatsDesJours();
+  const cles = joursSansSeance(debut, fin).filter((c) => !garder || !deja[c]);
+  const vises = new Set(cles);
+  const reste = lireTableau(CLES.indispo).filter((j) => j && !vises.has(j.cle));
+  ecrire(CLES.indispo, ETATS_JOUR[etat] ? reste.concat(cles.map((cle) => (note ? { cle, etat, note } : { cle, etat }))) : reste);
+  return cles.length;
 }
 /* Nombre de jours malade ou absent entre une date et aujourd'hui, le jour
    de départ exclu (celui de la séance), aujourd'hui compris. */
